@@ -1,7 +1,7 @@
 {
   "name": "motorlogik-me7",
   "productName": "Motorlogik ME7",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Map editor, live logger and flasher for Bosch ME7.5 engine computers",
   "license": "GPL-3.0-only",
   "author": "Pedro Branco",

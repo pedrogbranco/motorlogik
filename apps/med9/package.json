@@ -1,7 +1,7 @@
 {
   "name": "motorlogik-med9",
   "productName": "Motorlogik MED9",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Map editor for Bosch MED9 for Audi, VW, Seat and Skoda TFSI, with maps found in the program or from your own definition file",
   "license": "GPL-3.0-only",
   "author": "Pedro Branco",

@@ -1,0 +1,40 @@
+# Builds the five Mac apps (Apple Silicon, unsigned .dmg) on a GitHub macOS runner, after running
+# each app's tests there. Started by hand (Actions > Mac apps > Run workflow); the .dmg files are
+# the run's artifacts, which the release then publishes.
+name: Mac apps
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [me7, edc15, motronic, edc16, med9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # ME7Sum's macOS build links Homebrew's GMP.
+      - run: brew install gmp
+      - run: pnpm install --frozen-lockfile
+      - name: Tools and tests
+        working-directory: apps/${{ matrix.app }}
+        run: pnpm tools mac && pnpm test
+      - name: Build the .dmg
+        working-directory: apps/${{ matrix.app }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: pnpm dist:mac --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/dist/*.dmg
+          if-no-files-found: error

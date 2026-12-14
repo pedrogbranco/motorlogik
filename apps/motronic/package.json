@@ -1,7 +1,7 @@
 {
   "name": "motorlogik-m38",
   "productName": "Motorlogik M3.8",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Map editor for Bosch Motronic M3.8.x and M5.x for VW, Audi, Seat, Skoda and Porsche, with maps from your own definition file",
   "license": "GPL-3.0-only",
   "author": "Pedro Branco",
