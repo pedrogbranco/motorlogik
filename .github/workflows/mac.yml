@@ -33,6 +33,23 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: pnpm dist:mac --publish never
+      # Ad-hoc signed (no Apple account): the signature must hold, or macOS calls a downloaded copy
+      # damaged. Then the packaged app must start, and its command line run from inside app.asar.
+      - name: Check the packaged app
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          set -o pipefail
+          app=$(ls -d dist/mac-arm64/*.app)
+          exe="$app/Contents/MacOS/$(basename "$app" .app)"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -E "Signature|Identifier|flags"
+          cli=$(node -p "require('./package.json').name")
+          ELECTRON_RUN_AS_NODE=1 "$exe" "$app/Contents/Resources/app.asar/build/cli/$cli.js" help | head -5
+          "$exe" & pid=$!
+          sleep 15
+          kill -0 $pid && echo "the app is still running after 15 s"
+          kill $pid
+          for t in "$app"/Contents/Resources/tools/*/*; do [ -f "$t" ] && [ -x "$t" ] && file "$t" | grep -q Mach-O && codesign --verify "$t" && echo "signed: ${t##*/}"; done; true
       - uses: actions/upload-artifact@v4
         with:
           name: dmg-${{ matrix.app }}
