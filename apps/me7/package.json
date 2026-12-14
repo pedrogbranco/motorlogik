@@ -13,7 +13,8 @@
     "build": "node ../../core/scripts/build.mjs && tsc -p .gen/tsconfig.json",
     "start": "pnpm build && electron .",
     "test": "pnpm build && node --test \"test/*.test.mjs\" \".gen/test/*.test.mjs\"",
-    "dist": "pnpm build && pnpm tools && electron-builder --win",
+    "dist": "pnpm build && pnpm tools win && electron-builder --win",
+    "dist:mac": "pnpm build && pnpm tools mac && electron-builder --mac dmg -c.directories.output=dist -c.mac.identity=null",
     "tools": "node ../../core/scripts/fetch-tools.mjs"
   },
   "build": {

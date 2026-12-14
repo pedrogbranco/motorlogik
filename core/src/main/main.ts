@@ -19,7 +19,7 @@ import { EcuSession } from "../kline/session.js";
 import { explainedError, Op } from "../kline/errors.js";
 import * as kado from "./kado.js";
 // @@if me7@@
-import { convertDefinition, me7infoHits } from "../core/tools.js";
+import { convertDefinition, EXE, me7infoHits } from "../core/tools.js";
 // @@else@@
 import { convertDefinition } from "../core/tools.js";
 // @@end@@
@@ -131,7 +131,8 @@ ipcMain.handle("app:info", () => ({
   version: app.getVersion(), platform: process.platform, packaged: app.isPackaged,
   // How Claude Desktop and the command line start @@NAME@@'s CLI / MCP server.
   exe: process.execPath, cli: path.join(app.getAppPath(), "build", "cli", "@@CLI@@.js"),
-  cmd: app.isPackaged ? path.join(process.resourcesPath, "bin", "@@CLI@@.cmd") : "",
+  // The .cmd wrapper and its PATH entry come with the Windows installer only.
+  cmd: app.isPackaged && process.platform === "win32" ? path.join(process.resourcesPath, "bin", "@@CLI@@.cmd") : "",
   // @@if me7@@
   tools: bundledTools(),
   // @@end@@
@@ -142,9 +143,9 @@ ipcMain.handle("app:info", () => ({
 function bundledTools(): Record<string, string> {
   const base = app.isPackaged ? path.join(process.resourcesPath, "tools") : path.join(app.getAppPath(), "resources", "tools");
   const all: Record<string, string> = {
-    sum: path.join(base, "me7sum", "me7sum.exe"),
-    me7info: path.join(base, "me7-logger", "me7info.exe"),
-    exe: path.join(base, "me7-logger", "me7logger.exe"),
+    sum: path.join(base, "me7sum", "me7sum" + EXE),
+    me7info: path.join(base, "me7-logger", "me7info" + EXE),
+    exe: path.join(base, "me7-logger", "me7logger" + EXE),
   };
   return Object.fromEntries(Object.entries(all).filter(([, p]) => existsSync(p)));
 }

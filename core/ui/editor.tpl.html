@@ -1775,9 +1775,9 @@ async function claudeSetup() {
   <pre id="claudeCfg">${esc(cfg)}</pre>
   <div class="row"><button class="btn tonal" id="copyCfg"><span class="ms" aria-hidden="true">content_copy</span>Copy</button></div>
   <!-- @@if me7@@ -->
-  <p class="muted">Command line: ${i.cmd ? `<code>@@CLI@@ help</code> in a new terminal (the installer puts <code>${esc(i.cmd.replace(/[\\/][^\\/]+$/, ""))}</code> on your PATH), or <code>"${esc(i.cmd)}" help</code>.` : `<code>node "${esc(i.cli)}" help</code> (installed copies add a <code>@@CLI@@</code> command).`}</p>`;
+  <p class="muted">Command line: ${i.cmd ? `<code>@@CLI@@ help</code> in a new terminal (the installer puts <code>${esc(i.cmd.replace(/[\\/][^\\/]+$/, ""))}</code> on your PATH), or <code>"${esc(i.cmd)}" help</code>.` : `<code>ELECTRON_RUN_AS_NODE=1 "${esc(i.exe)}" "${esc(i.cli)}" help</code> (the Windows installer adds a <code>@@CLI@@</code> command).`}</p>`;
   <!-- @@else@@ -->
-  <p class="muted">Command line: ${i.cmd ? `<code>@@CLI@@ help</code> in a new terminal (the installer puts <code>${esc(i.cmd.replace(/[\\/][^\\/]+$/, ""))}</code> on your PATH), or <code>"${esc(i.cmd)}" help</code>.` : `<code>node "${esc(i.cli)}" help</code> (installed copies add an <code>@@CLI@@</code> command).`}</p>`;
+  <p class="muted">Command line: ${i.cmd ? `<code>@@CLI@@ help</code> in a new terminal (the installer puts <code>${esc(i.cmd.replace(/[\\/][^\\/]+$/, ""))}</code> on your PATH), or <code>"${esc(i.cmd)}" help</code>.` : `<code>ELECTRON_RUN_AS_NODE=1 "${esc(i.exe)}" "${esc(i.cli)}" help</code> (the Windows installer adds an <code>@@CLI@@</code> command).`}</p>`;
   <!-- @@end@@ -->
 }
 $("#dsk").addEventListener("click", async e => {

@@ -32,3 +32,7 @@ package-lock.json
 .site/
 .firebase/
 suite/.gen/
+
+# Mac builds (pnpm dist:mac) land in each app's dist/
+apps/*/dist/
+.DS_Store

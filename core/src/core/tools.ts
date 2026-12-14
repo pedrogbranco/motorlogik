@@ -17,6 +17,9 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { isSubmissionName, parseSubmission, sha256 } from "./community.js";
 
+/** The bundled tools are .exe files on Windows only. */
+export const EXE = process.platform === "win32" ? ".exe" : "";
+
 // @@if me7@@
 /** Where a bundled tool is: next to the app when installed, in resources/tools when run from the repo. */
 export function toolPath(tool: "me7info" | "xdfkit"): string | null {
@@ -29,9 +32,9 @@ export function toolPath(): string | null {
   if (env === "none") return null;
   if (env && existsSync(env)) return env;
   // @@if me7@@
-  const rel = tool === "me7info" ? ["me7-logger", "me7info.exe"] : ["xdfkit", "xdfkit.exe"];
+  const rel = tool === "me7info" ? ["me7-logger", "me7info" + EXE] : ["xdfkit", "xdfkit" + EXE];
   // @@else@@
-  const rel = ["xdfkit", "xdfkit.exe"];
+  const rel = ["xdfkit", "xdfkit" + EXE];
   // @@end@@
   const bases = [
     (process as { resourcesPath?: string }).resourcesPath && path.join((process as { resourcesPath?: string }).resourcesPath!, "tools"),
@@ -84,6 +87,24 @@ export async function me7infoHits(image: Uint8Array): Promise<Me7infoHits> {
 // @@end@@
 const DEF_EXT = /\.(xdf|kp|a2l|dam|csv|json|ya?ml)$/i;
 
+/** Gives every map in an xdfkit model its own name: the page and the command line find maps by name.
+ *  WinOLS map packs often leave the name empty (it is then in the description, "(KFMIRL) …") and keep
+ *  the same map in several folders. An empty name comes from the description, else Map_ and the
+ *  address; a name already taken (in any case) gets _2, _3 … */
+export function nameObjects<T extends { objects?: Record<string, unknown>[] }>(model: T): T {
+  const used = new Set<string>();
+  for (const o of model.objects ?? []) {
+    const d = String(o.description ?? "").trim();
+    const base = String(o.id || o.key || d.match(/\(([A-Z][A-Z0-9_]*)\)/)?.[1] || (/^[A-Z][A-Z0-9_]+$/.test(d) ? d : "")
+      || "Map_" + String(o.address ?? "").replace(/^0x/i, "").toUpperCase()).trim();
+    let n = base;
+    for (let i = 2; used.has(n.toLowerCase()); i++) n = `${base}_${i}`;
+    used.add(n.toLowerCase());
+    o.id = n;
+  }
+  return model;
+}
+
 /** A definition file (XDF, KP, A2L, DAMOS, WinOLS CSV) as xdfkit's JSON model. With the image,
  *  xdfkit reads axis sizes stored in the file and checks the definition against it. */
 export async function convertDefinition(def: Uint8Array, name: string, image?: Uint8Array): Promise<unknown> {
@@ -113,6 +134,6 @@ export async function convertDefinition(def: Uint8Array, name: string, image?: U
     catch (e) { throw new Error(`Couldn't read ${name} as a definition. ${(e as Error).message}`); }
     const model = JSON.parse(await fs.readFile(out, "utf8")) as { objects?: unknown[] };
     if (!model.objects?.length) throw new Error(`${name} has no maps xdfkit could read.`);
-    return model;
+    return nameObjects(model as { objects: Record<string, unknown>[] });
   });
 }

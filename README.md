@@ -39,7 +39,13 @@ pnpm tools                 # once: the free tools the app bundles (xdfkit, ME7Su
 pnpm test                  # build, then run the app's and the core's tests
 pnpm start                 # the desktop app
 pnpm dist                  # the Windows installer
+pnpm dist:mac              # a Mac .dmg (unsigned) in the app's dist/
 ```
+
+On a Mac, use Node 22 or newer. `pnpm tools` fetches the tools for the computer it runs on (`pnpm tools win` or
+`pnpm tools mac` to choose). ME7Sum's macOS build needs GMP from Homebrew (`brew install gmp`) and
+is arm64 only. From a terminal, the command line runs as
+`ELECTRON_RUN_AS_NODE=1 "/Applications/Motorlogik ME7.app/Contents/MacOS/Motorlogik ME7" "/Applications/Motorlogik ME7.app/Contents/Resources/app.asar/build/cli/motorlogik-me7.js" help`.
 
 `pnpm build` and `pnpm test` at the top run every app.
 
