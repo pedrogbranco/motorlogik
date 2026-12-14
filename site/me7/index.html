@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ME7 AI</title>
-<meta name="claude:search" content="Product page for ME7 AI, a free Windows app for tuning Bosch ME7.5 engine computers: map editor, live K-line logger, flash reader and diagnostics, with an AI assistant through KADO that is free with Gemini. Dark motorsport look with red racing stripes and real screenshots of the app, a download button, feature columns and system requirements. Also known as an ECU tuning software landing page.">
-<meta name="description" content="ME7 AI: a free Windows map editor, live logger, flash reader and diagnostic tool for Bosch ME7.5 engine computers, with an AI assistant through KADO, free with Gemini.">
+<meta name="claude:search" content="Product page for ME7 AI, a free app for Windows and Mac for tuning Bosch ME7.5 engine computers: map editor, live K-line logger, flash reader and diagnostics, with an AI assistant through KADO that is free with Gemini. Dark motorsport look with red racing stripes and real screenshots of the app, a download button, feature columns and system requirements. Also known as an ECU tuning software landing page.">
+<meta name="description" content="ME7 AI: a free map editor, live logger, flash reader and diagnostic tool for Bosch ME7.5 engine computers, with an AI assistant through KADO, free with Gemini.">
 <meta property="og:title" content="ME7 AI: tune Bosch ME7.5 on one screen">
-<meta property="og:description" content="Map editor, live logger, flash reader and diagnostics for Bosch ME7.5. Free for Windows.">
+<meta property="og:description" content="Map editor, live logger, flash reader and diagnostics for Bosch ME7.5. Free for Windows and Mac.">
 <meta property="og:image" content="https://motorlogik.pedrobranco.pt/img/tune.webp">
 <meta property="og:url" content="https://motorlogik.pedrobranco.pt/me7/">
 <link rel="canonical" href="https://motorlogik.pedrobranco.pt/me7/">
@@ -176,7 +176,7 @@ footer a{color:var(--ink)}
 <nav aria-label="Main">
  <div class="wrap">
   <a class="suite" href="/" title="All Motorlogik tools">Motorlogik</a><a class="brand" href="#top"><svg width="38" height="38" aria-hidden="true"><use href="#i-logo"/></svg><span>ME7 <em>AI</em></span></a>
-  <div class="links"><a href="#screens">Features</a><a href="#how">How it works</a><a href="#ai">AI</a><a href="#needs">What you need</a><a href="#notes">Release notes</a></div>
+  <div class="links"><a href="#screens">Features</a><a href="#how">How it works</a><a href="#ai">AI</a><a href="#needs">What you need</a><a href="#notes">Release notes</a><a href="#credits">Credits</a></div>
   <a class="btn fill nav-dl" href="#download"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download</a>
   <details class="mmenu" id="mmenu">
    <summary aria-label="Sections"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></summary>
@@ -188,6 +188,7 @@ footer a{color:var(--ink)}
     <a role="listitem" href="#aisetup">Use it with your AI</a>
     <a role="listitem" href="#needs">What you need</a>
     <a role="listitem" href="#notes">Release notes</a>
+    <a role="listitem" href="#credits">Credits</a>
     <a role="listitem" href="#download">Download</a>
    </div>
   </details>
@@ -209,13 +210,13 @@ footer a{color:var(--ink)}
    <div>
     <span class="testpill">Test version</span>
     <h1>ME7 <em>AI</em></h1>
-    <p class="lede">Map editor, live logger, flash reader and diagnostics for Bosch ME7.5 engine computers, in one Windows app. With an AI that answers about the map in front of you.</p>
+    <p class="lede">Map editor, live logger, flash reader and diagnostics for Bosch ME7.5 engine computers, in one app for Windows and Mac. With an AI that answers about the map in front of you.</p>
    </div>
    <div class="cta">
     <div class="row">
-     <a class="btn fill" href="#download"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Windows</a>
+     <a class="btn fill" href="#download"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download</a>
     </div>
-    <p class="fine">Version 0.1.7, test version · Windows 10 and 11, 64-bit · free and open source (GPL-3.0).</p>
+    <p class="fine">Version 0.1.8, test version · Windows 10 and 11, 64-bit, or a Mac with Apple silicon · free and open source (GPL-3.0).</p>
     <p class="testnote"><b>Still being tested.</b> Reading the ECU and the files you flash are not proven yet. Use them at your own risk, on a bench ECU first. <a href="#download">Read before you download</a></p>
     <a class="kbadge" href="#ai"><span>AI through</span><img src="/img/kado-mark.png" width="160" height="150" alt=""><img src="/img/kado-wordmark.png" width="300" height="68" alt="KADO"><span class="kfree">free with Gemini</span></a>
    </div>
@@ -358,8 +359,8 @@ grok mcp add motorlogik-me7 -- cmd /c motorlogik-me7 mcp</code></pre>
   <div class="panel">
    <h3>What you need</h3>
    <ul class="need">
-    <li><b>Computer</b><span>Windows 10 or 11, 64-bit. The installer adds Start-menu and desktop shortcuts and the <code>motorlogik-me7</code> command.</span></li>
-    <li><b>Cable</b><span>A KKL (K-line) USB cable with an FTDI FT232R chip.</span></li>
+    <li><b>Computer</b><span>Windows 10 or 11, 64-bit. The installer adds Start-menu and desktop shortcuts and the <code>motorlogik-me7</code> command. Or a Mac with Apple silicon (M1 or newer), macOS 12 or later; checksums there need GMP from Homebrew (<code>brew install gmp</code>).</span></li>
+    <li><b>Cable</b><span>A KKL (K-line) USB cable with an FTDI FT232R chip. Not tested on a Mac yet, where its port is <code>/dev/tty.usbserial-…</code> rather than COM3.</span></li>
     <li><b>ECU</b><span>Bosch ME7.5. Software 1037362999 and 1037360314 (8N0906018BH and 8N0906018J, 1.8T) are fully checked. Other ME7.5 software works with your own definition file, or with the maps ME7 AI can confirm by itself. Logging and diagnosis work on any ME7.5 with an .ecu file.</span></li>
     <li><b>Internet</b><span>Only for Ask AI, through KADO (free with Gemini). Everything else works offline, in the garage.</span></li>
    </ul>
@@ -380,6 +381,13 @@ grok mcp add motorlogik-me7 -- cmd /c motorlogik-me7 mcp</code></pre>
  <div class="wrap">
   <h2>Release notes</h2>
   <div class="notes">
+   <article class="panel"><h3>0.1.8 <span class="v">14 December 2026</span></h3>
+    <p class="muted">Test version: Mac.</p>
+    <ul>
+     <li><b>Mac app</b> for Apple silicon, with the same bundled tools. By <a href="https://github.com/kollaradam09">Ádám Kollár</a>. The cable hasn't been tested on a Mac yet.</li>
+     <li><b>Every map from a WinOLS map pack.</b> Maps with an empty name take it from their description, and maps kept in several folders get their own names (<code>_2</code>, <code>_3</code>), so none is dropped or opens another. Import definitions you imported before again. By <a href="https://github.com/kollaradam09">Ádám Kollár</a>.</li>
+    </ul>
+   </article>
    <article class="panel"><h3>0.1.7 <span class="v">14 December 2026</span></h3>
     <p class="muted">Test version: 512 KB reads.</p>
     <ul>
@@ -420,16 +428,37 @@ grok mcp add motorlogik-me7 -- cmd /c motorlogik-me7 mcp</code></pre>
  </div>
 </section>
 
+<section class="band" id="credits" style="padding-top:0">
+ <div class="wrap">
+  <h2>Credits</h2>
+  <div class="notes">
+   <article class="panel"><h3>People</h3>
+    <ul>
+     <li><b><a href="https://github.com/kollaradam09">Ádám Kollár</a>:</b> the Mac app, and every map from WinOLS map packs (0.1.8). <a href="https://github.com/pedrogbranco/motorlogik/pull/1">His pull request</a></li>
+    </ul>
+    <p class="muted">Everyone who adds to Motorlogik ME7 is named here and in the release notes.</p>
+   </article>
+   <article class="panel"><h3>Free tools inside</h3>
+    <ul>
+     <li><b>nyetlabs:</b> ME7Sum, me7info and me7logger, and xdfkit, shipped unchanged (see <a href="#needs">What you need</a>).</li>
+     <li><b>NefMoto:</b> the flash reads are ported from the NefMoto ME7 ECU Flasher.</li>
+    </ul>
+   </article>
+  </div>
+ </div>
+</section>
+
 <section class="band dl" id="download">
  <div class="wrap">
   <div>
-   <h2>Download Motorlogik ME7 0.1.7 <span class="testpill inv">Test version</span></h2>
+   <h2>Download Motorlogik ME7 0.1.8 <span class="testpill inv">Test version</span></h2>
    <p>ME7 AI is now Motorlogik ME7: the same app, as part of the <a href="/">Motorlogik</a> suite.</p>
    <p class="risk"><b>Use at your own risk.</b> ME7 AI is still being tested, especially reading the ECU and preparing files to flash. A wrong read or a wrong file can leave a car that won't start or damage an engine. Keep a full backup of your ECU made with a proven tool, try ME7 AI on a bench ECU first, and check every file before you flash it. It comes with no warranty.</p>
-   <p>Free for Windows 10 and 11, 64-bit. About 130 MB. The installer isn't code-signed yet, so Windows SmartScreen asks once: choose More info, then Run anyway.</p>
-   <p class="sha">Hosted on GitHub: <a href="https://github.com/pedrogbranco/motorlogik-releases/releases">all releases</a> · SHA-256 <code>805ade9d76e2d29a233cc73d87ecfad788374f15bbcba6311d0944213dce53c7</code></p>
+   <p>Free for Windows 10 and 11, 64-bit, and for Macs with Apple silicon. About 130 MB. The installer isn't code-signed yet, so Windows SmartScreen asks once: choose More info, then Run anyway. On a Mac, open the .dmg and drag the app to Applications. It isn't signed by Apple yet, so macOS won't open it the first time: open System Settings, Privacy &amp; Security, and choose Open Anyway.</p>
+   <p class="sha">Hosted on GitHub: <a href="https://github.com/pedrogbranco/motorlogik-releases/releases">all releases</a> · SHA-256 Windows <code>64b6e78889466840fa7486ffa779fcfa3daa56a7cad7b70fe92c0e02caed1d4f</code> · Mac <code>be0a74792781a352c494b81502419578e7aa4a30d3157878783b357325acbb0a</code></p>
   </div>
-  <a class="btn" href="https://github.com/pedrogbranco/motorlogik-releases/releases/download/me7-v0.1.7/Motorlogik-ME7-Setup-0.1.7.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>I understand, download</a>
+  <div class="row" style="display:flex;flex-direction:column;align-items:stretch;gap:12px"><a class="btn" href="https://github.com/pedrogbranco/motorlogik-releases/releases/download/me7-v0.1.8/Motorlogik-ME7-Setup-0.1.8.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>I understand, download for Windows</a>
+  <a class="btn" href="https://github.com/pedrogbranco/motorlogik-releases/releases/download/me7-v0.1.8/Motorlogik-ME7-0.1.8-arm64.dmg"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>I understand, download for Mac</a></div>
  </div>
 </section>
 
