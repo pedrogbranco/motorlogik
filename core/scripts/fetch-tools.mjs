@@ -57,8 +57,8 @@ const ALL = [
     },
   },
 ];
-const os = process.argv[2] ?? (process.platform === "win32" ? "win" : "mac");
-if (os !== "win" && os !== "mac") throw new Error(`pnpm tools ${os}: give win or mac`);
+const os = process.argv[2] ?? { win32: "win", darwin: "mac" }[process.platform];
+if (os !== "win" && os !== "mac") throw new Error(`pnpm tools ${os ?? ""}: the tools have Windows and Mac builds only; give win or mac`);
 const target = os === "mac" ? `mac-${process.arch}` : "win";
 const TOOLS = (fam.tools ?? []).map(d => ALL.find(t => t.dir === d) ?? (() => { throw new Error(`family.json: no pinned tool ${d}`); })());
 // Windows' own tar reads zip files; Git Bash's GNU tar doesn't. macOS's tar is bsdtar.

@@ -90,17 +90,24 @@ const DEF_EXT = /\.(xdf|kp|a2l|dam|csv|json|ya?ml)$/i;
 /** Gives every map in an xdfkit model its own name: the page and the command line find maps by name.
  *  WinOLS map packs often leave the name empty (it is then in the description, "(KFMIRL) …") and keep
  *  the same map in several folders. An empty name comes from the description, else Map_ and the
- *  address; a name already taken (in any case) gets _2, _3 … */
+ *  address; a name already taken (in any case) gets _2, _3 …
+ *  Maps that have a name of their own are named first, so the plain name (the one ME7's notes go with)
+ *  stays with the map that carries it, not with a copy named from its description. */
 export function nameObjects<T extends { objects?: Record<string, unknown>[] }>(model: T): T {
-  const used = new Set<string>();
-  for (const o of model.objects ?? []) {
-    const d = String(o.description ?? "").trim();
-    const base = String(o.id || o.key || d.match(/\(([A-Z][A-Z0-9_]*)\)/)?.[1] || (/^[A-Z][A-Z0-9_]+$/.test(d) ? d : "")
-      || "Map_" + String(o.address ?? "").replace(/^0x/i, "").toUpperCase()).trim();
+  const used = new Set<string>(), objects = model.objects ?? [];
+  const give = (o: Record<string, unknown>, base: string) => {
     let n = base;
     for (let i = 2; used.has(n.toLowerCase()); i++) n = `${base}_${i}`;
     used.add(n.toLowerCase());
     o.id = n;
+  };
+  const own = (o: Record<string, unknown>) => String(o.id || o.key || "").trim();
+  for (const o of objects) if (own(o)) give(o, own(o));
+  for (const o of objects) {
+    if (own(o)) continue;
+    const d = String(o.description ?? "").trim();
+    give(o, d.match(/\(([A-Z][A-Z0-9_]*)\)/)?.[1] || (/^[A-Z][A-Z0-9_]+$/.test(d) ? d : "")
+      || "Map_" + String(o.address ?? "").replace(/^0x/i, "").toUpperCase());
   }
   return model;
 }
