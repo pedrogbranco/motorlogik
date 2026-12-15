@@ -1,5 +1,5 @@
 // Builds the web site into .site/ for Firebase Hosting (firebase.json at the top of the repo):
-//   site/   the pages written by hand: the Motorlogik page, /me7/ and the pictures.
+//   site/   the page written by hand (one page for the whole suite; /me7/ redirects to its ME7 card) and the pictures.
 // The tools are Windows apps only; the download buttons point at their GitHub releases.
 // Deploy with: firebase deploy --only hosting:me7-ai
 import { cpSync, rmSync } from "node:fs";

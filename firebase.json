@@ -9,6 +9,11 @@
         "regex": "^/app/([a-z0-9]+)(/.*)?$",
         "destination": "/#:1",
         "type": 301
+      },
+      {
+        "regex": "^/me7(/.*)?$",
+        "destination": "/#me7",
+        "type": 301
       }
     ],
     "headers": [

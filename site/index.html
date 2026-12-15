@@ -51,6 +51,13 @@ nav .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
 .links{display:flex;gap:0;margin-left:auto;flex-wrap:wrap}
 .links a{padding:8px 7px;border-radius:999px;text-decoration:none;color:var(--ink2);font-weight:600}
 .links a:hover{color:var(--ink);background:var(--s2)}
+.mmenu{display:none;position:relative}
+.mmenu summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 1.5px #4a4a52}
+.mmenu summary::-webkit-details-marker{display:none}
+.mmenu[open] summary{background:var(--s2)}
+.mlinks{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;display:grid;padding:8px;border-radius:16px;background:var(--s1);border:1px solid var(--line);box-shadow:0 18px 50px rgb(0 0 0/.6)}
+.mlinks a{padding:12px 14px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600}
+.mlinks a:hover,.mlinks a:focus-visible{background:var(--s3)}
 .nav-cta{min-height:42px;padding:0 18px;font-size:15px}
 /* hero */
 .hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 48px;align-items:end}
@@ -117,7 +124,7 @@ footer{padding:28px max(5vw,16px) 40px;color:var(--ink2);font-size:15px;border-t
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
 footer a{color:var(--ink)}
 @media(max-width:1080px){.which{grid-template-columns:repeat(3,minmax(0,1fr))}.how,.safe{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.hero .top,.head,.tool,.two{grid-template-columns:minmax(0,1fr)}.links{display:none}nav .nav-cta{margin-left:auto}
+@media(max-width:860px){.hero .top,.head,.tool,.two{grid-template-columns:minmax(0,1fr)}.links{display:none}nav .wrap{gap:10px}nav .nav-cta{margin-left:auto}.mmenu{display:block}
  .mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}.mosaic figure:first-child{grid-row:auto;grid-column:1/-1}.mosaic figure:first-child img{aspect-ratio:16/10}.which{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){body{font-size:16px}.facts li{grid-template-columns:minmax(0,1fr);gap:2px}.which{grid-template-columns:minmax(0,1fr)}.brand{font-size:22px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
@@ -134,8 +141,30 @@ footer a{color:var(--ink)}
   <a class="brand" href="#top"><img src="/img/mk-icon-180.png" width="180" height="180" alt=""><span>Motorlogik</span></a>
   <div class="links"><a href="#tools">Tools</a><a href="#which">Which one</a><a href="#how">How it finds maps</a><a href="#share">Share maps</a><a href="#where">What the apps do</a><a href="#safety">Safety</a><a href="#credits">Credits</a><a href="https://github.com/pedrogbranco/motorlogik/discussions">Questions</a></div>
   <a class="btn fill nav-cta" href="#tools">Pick your ECU</a>
+  <details class="mmenu" id="mmenu">
+   <summary aria-label="Sections"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></summary>
+   <div class="mlinks" role="list">
+    <a role="listitem" href="#tools">Tools</a>
+    <a role="listitem" href="#which">Which one</a>
+    <a role="listitem" href="#how">How it finds maps</a>
+    <a role="listitem" href="#share">Share maps</a>
+    <a role="listitem" href="#where">What the apps do</a>
+    <a role="listitem" href="#safety">Safety</a>
+    <a role="listitem" href="#credits">Credits</a>
+    <a role="listitem" href="https://github.com/pedrogbranco/motorlogik/discussions">Questions</a>
+   </div>
+  </details>
  </div>
 </nav>
+<script>
+// Phone menu: close it after picking a section, or on a tap outside it or Escape.
+(() => {
+ const m = document.getElementById("mmenu");
+ m.addEventListener("click", e => { if (e.target.closest(".mlinks a")) m.open = false; });
+ document.addEventListener("click", e => { if (m.open && !m.contains(e.target)) m.open = false; });
+ document.addEventListener("keydown", e => { if (e.key === "Escape" && m.open) { m.open = false; m.querySelector("summary").focus(); } });
+})();
+</script>
 
 <header class="band hero" id="top">
  <div class="wrap">
@@ -182,12 +211,11 @@ footer a{color:var(--ink)}
     <ul class="facts">
      <li><b>Files</b><span>.bin or .ori, a full 512 KB or 1 MB read. Reading the ECU over the cable works on 1 MB ECUs only, for now.</span></li>
      <li><b>Maps</b><span>66 named and explained maps for software 1037362999 and 1037360314. For other ME7.5 software: your definition, or the maps it confirms by itself.</span></li>
-     <li><b>Also</b><span>Live K-line logging, flash reads (in testing), diagnosis, checksums fixed with ME7Sum, and Ask AI.</span></li>
+     <li><b>Also</b><span>Live K-line logging, flash reads (in testing), diagnosis, checksums fixed with ME7Sum (on a Mac, install GMP first: <code>brew install gmp</code>), and Ask AI.</span></li>
     </ul>
     <div class="row">
      <a class="btn go" href="https://github.com/pedrogbranco/motorlogik/releases/download/me7-v0.1.8/Motorlogik-ME7-Setup-0.1.8.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Windows</a>
      <a class="btn out" href="https://github.com/pedrogbranco/motorlogik/releases/download/me7-v0.1.8/Motorlogik-ME7-0.1.8-arm64.dmg"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Mac</a>
-     <a class="btn out" href="/me7/">More about ME7</a>
     </div>
    </div>
    <div class="pic"><img src="/img/grid.webp" width="1048" height="851" loading="lazy" alt="The KFZW grid in Motorlogik ME7: rpm down the side, load across the top."></div>
