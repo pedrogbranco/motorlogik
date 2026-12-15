@@ -44,12 +44,12 @@ code{font:14px ui-monospace,Consolas,monospace;background:var(--s3);padding:1px 
 .off{box-shadow:inset 0 0 0 1.5px #34343a;color:#8a8a92;cursor:default;filter:none!important;border-radius:999px!important}
 .ico{width:20px;height:20px;flex:none}
 /* nav */
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;padding:0 max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
 .brand{display:flex;align-items:center;gap:12px;font-size:26px;text-decoration:none}
 .brand img{width:38px;height:38px;border-radius:10px}
-.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.links a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--ink2);font-weight:600}
+.links{display:flex;gap:0;margin-left:auto;flex-wrap:wrap}
+.links a{padding:8px 7px;border-radius:999px;text-decoration:none;color:var(--ink2);font-weight:600}
 .links a:hover{color:var(--ink);background:var(--s2)}
 .nav-cta{min-height:42px;padding:0 18px;font-size:15px}
 /* hero */
@@ -132,7 +132,7 @@ footer a{color:var(--ink)}
 <nav aria-label="Main">
  <div class="wrap">
   <a class="brand" href="#top"><img src="/img/mk-icon-180.png" width="180" height="180" alt=""><span>Motorlogik</span></a>
-  <div class="links"><a href="#tools">Tools</a><a href="#which">Which one</a><a href="#how">How it finds maps</a><a href="#share">Share maps</a><a href="#where">What the apps do</a><a href="#safety">Safety</a><a href="#credits">Credits</a></div>
+  <div class="links"><a href="#tools">Tools</a><a href="#which">Which one</a><a href="#how">How it finds maps</a><a href="#share">Share maps</a><a href="#where">What the apps do</a><a href="#safety">Safety</a><a href="#credits">Credits</a><a href="https://github.com/pedrogbranco/motorlogik/discussions">Questions</a></div>
   <a class="btn fill nav-cta" href="#tools">Pick your ECU</a>
  </div>
 </nav>

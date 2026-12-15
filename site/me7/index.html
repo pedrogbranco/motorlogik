@@ -43,14 +43,14 @@ p{margin:0 0 12px}
 .fill{background:var(--red);color:#fff}.btn.off{opacity:.55;cursor:default;filter:none}.out{box-shadow:inset 0 0 0 1.5px #4a4a52;color:var(--ink)}
 .ico{width:22px;height:22px;flex:none}
 /* nav */
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;padding:0 max(5vw,16px);flex-wrap:wrap}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;font-size:26px;text-decoration:none}
 .brand em{color:var(--red)}
 .suite{padding:6px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #4a4a52;text-decoration:none;color:var(--ink2);font:700 14px/1.2 "Titillium Web",sans-serif}.suite:hover{color:var(--ink)}
 @media(max-width:760px){.suite{display:none}}
-.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.links a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--ink2);font-weight:600}
+.links{display:flex;gap:0;margin-left:auto;flex-wrap:wrap}
+.links a{padding:8px 7px;border-radius:999px;text-decoration:none;color:var(--ink2);font-weight:600}
 .links a:hover{color:var(--ink);background:var(--s2)}
 .mmenu{display:none;position:relative}
 .mmenu summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 1.5px #4a4a52}
@@ -176,7 +176,7 @@ footer a{color:var(--ink)}
 <nav aria-label="Main">
  <div class="wrap">
   <a class="suite" href="/" title="All Motorlogik tools">Motorlogik</a><a class="brand" href="#top"><svg width="38" height="38" aria-hidden="true"><use href="#i-logo"/></svg><span>ME7 <em>AI</em></span></a>
-  <div class="links"><a href="#screens">Features</a><a href="#how">How it works</a><a href="#ai">AI</a><a href="#needs">What you need</a><a href="#notes">Release notes</a><a href="#credits">Credits</a></div>
+  <div class="links"><a href="#screens">Features</a><a href="#how">How it works</a><a href="#ai">AI</a><a href="#needs">What you need</a><a href="#notes">Release notes</a><a href="#credits">Credits</a><a href="https://github.com/pedrogbranco/motorlogik/discussions">Questions</a></div>
   <a class="btn fill nav-dl" href="#download"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download</a>
   <details class="mmenu" id="mmenu">
    <summary aria-label="Sections"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></summary>
@@ -190,6 +190,7 @@ footer a{color:var(--ink)}
     <a role="listitem" href="#notes">Release notes</a>
     <a role="listitem" href="#credits">Credits</a>
     <a role="listitem" href="#download">Download</a>
+    <a role="listitem" href="https://github.com/pedrogbranco/motorlogik/discussions">Questions</a>
    </div>
   </details>
  </div>
