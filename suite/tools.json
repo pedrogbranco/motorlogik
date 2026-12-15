@@ -1,6 +1,6 @@
 {
-  "version": "0.1.3",
-  "repo": "pedrogbranco/motorlogik-releases",
+  "version": "0.1.4",
+  "repo": "pedrogbranco/motorlogik",
   "tools": [
     {
       "id": "ME7", "name": "Motorlogik ME7", "tag": "me7-v0.1.8", "file": "Motorlogik-ME7-Setup-0.1.8.exe", "build": "motorlogik-me7",
