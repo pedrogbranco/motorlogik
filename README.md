@@ -12,6 +12,9 @@ ECU family. Each one is an Electron app with a command line (`motorlogik-me7`, `
 | Motorlogik EDC16 (green) | EDC16 TDI | `apps/edc16` |
 | Motorlogik MED9 (orange) | MED9.1 TFSI petrol | `apps/med9` |
 
+Downloads: [Releases](https://github.com/pedrogbranco/motorlogik/releases) and https://motorlogik.pedrobranco.pt.
+Questions, like whether your ECU works, go in [Discussions](https://github.com/pedrogbranco/motorlogik/discussions); bugs in [Issues](https://github.com/pedrogbranco/motorlogik/issues).
+
 ## Layout
 
 - `core/` holds the code every app shares: the TypeScript (command line, MCP server, map engine,
