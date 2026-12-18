@@ -16,7 +16,8 @@
  "THEME_PRI": "--pri:light-dark(@@COLOR@@,#ff2d20);--onpri:#fff;--pc:light-dark(#ffe2de,#3a0b08);--onpc:light-dark(#5c0000,#ffd9d5);",
  "THEME_HI": "light-dark(#b80000,#ff3b30)",
  "features": [
-  "me7"
+  "me7",
+  "dyno"
  ],
  "tools": [
   "me7sum",

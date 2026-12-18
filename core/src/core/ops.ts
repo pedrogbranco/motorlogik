@@ -237,6 +237,42 @@ export function setSensor(input: string, output: string, sensor: string) {
 }
 
 export function logSummary(file: string) { return { file: path.resolve(file), ...summarize(readLog(file)) }; }
+// @@if dyno@@
+
+/* The virtual dyno: the page's own code (build/core/dyno.js) and the sourced car and gearbox figures it
+   estimates from (build/core/vehicles.json, gearboxes.json). It reads logs only; nothing goes to the ECU. */
+export interface DynoSettings {
+  car?: string; engine?: string; body?: string; awd?: boolean; mass_kg?: number; load_kg?: number; tyre?: string; gearbox?: string;
+  final_drive?: number; drivetrain_loss?: number; cda?: number; crr?: number; ambient_c?: number; pressure_hpa?: number; speed_factor?: number;
+  correction?: "none" | "din70020"; coastdown?: boolean;
+}
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type DynoLib = { readLog(text: string): any; analyse(run: any, s: DynoSettings, data: unknown): any; compare(a: any, b: any, labels?: string[]): any; cars(data: unknown): { id: string; name: string; engines: string[]; body: string[] }[] };
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const dynoLib = () => require(path.join(__dirname, "dyno.js")) as DynoLib;
+let dynoData: { vehicles: unknown[]; gearboxes: unknown[] } | null = null;
+const dynoFigures = () => (dynoData ??= {
+  vehicles: JSON.parse(readFileSync(path.join(__dirname, "vehicles.json"), "utf8")).vehicles,
+  gearboxes: JSON.parse(readFileSync(path.join(__dirname, "gearboxes.json"), "utf8")).gearboxes,
+});
+const dynoOne = (file: string, s: DynoSettings) => {
+  const D = dynoLib(), r = D.analyse(D.readLog(readFileSync(file, "utf8")), s, dynoFigures());
+  return { file: path.resolve(file), ...r };
+};
+/** Wheel power and torque against rpm from the full-throttle pulls in a log (ME7 K-line, VCDS, CAN or OBD2);
+    with `after`, the same for a second log and the difference between the two best pulls. */
+export function dyno(file: string, s: DynoSettings = {}, after?: string) {
+  const a = dynoOne(file, s);
+  if (!after) return a;
+  const b = dynoOne(after, s);
+  return { before: a, after: b, compare: a.error || b.error ? { error: a.error || b.error } : dynoLib().compare(a, b, ["before", "after"]) };
+}
+/** Cars the dyno has sourced kerb weight and drag figures for, by id, matching `query`. */
+export function dynoCars(query = "") {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return dynoLib().cars(dynoFigures()).filter(c => words.every(w => `${c.id} ${c.name} ${c.engines.join(" ")}`.toLowerCase().includes(w)));
+}
+// @@end@@
 
 /** Makes an ME7Logger .ecu file for a bin with the user's own me7info (from nyetlabs/me7-logger). */
 export function makeEcuDef(bin: string, out: string, me7info?: string): Promise<{ output: string; log: string }> {

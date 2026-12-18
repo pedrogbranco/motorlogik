@@ -85,6 +85,26 @@ const TOOLS: Tool[] = [
     run: async a => a.output ? ops.setSensor(abs(a, "file"), abs(a, "output"), str(a, "sensor")) : ops.sensorInfo(abs(a, "file"), a.sensor as string | undefined) },
   { name: "summarize_log", title: "Summarise a log", description: "Reads an ME7Logger-style CSV log and reports ranges (rpm, boost, load, lambda, timing, knock, temperatures), the full-throttle stretch, and findings: knock, lean mixture, boost over/undershoot, turbo at its limit, hot intake air.",
     inputSchema: obj({ file: FILE("the .csv log") }, ["file"]), annotations: RO, run: async a => ops.logSummary(abs(a, "file")) },
+  // @@if dyno@@
+  { name: "dyno", title: "Virtual dyno from a log", description: "Wheel power and torque against rpm from the full-throttle pulls in a log, with an estimated crank figure and, per 100 rpm, load, boost, timing, knock and lambda when the log has them. Reads ME7Logger CSV and VCDS measuring-block logs (K-line), CAN captures (candump, Vector ASC; VW PQ Motor_1 and Bremse_3) and OBD2 CSV logs. With after, analyses a second log too and compares the best pulls (before/after a map change). Settings the user skips are estimated (kerb weight and CdA from the car's sourced figures, then its body type, then generic values; a coast-down in the log gives CdA and Crr): the result lists every value used with estimated true/false and its basis. Always tell the user which values were estimated and that crank figures are estimates. Reads logs only.",
+    inputSchema: obj({
+      file: FILE("the log (the \"before\" one when comparing)"), after: FILE("Optional: a second log to compare with, e.g. after a map change"),
+      car: S("Optional: the car's id from dyno_cars, for kerb weight and drag estimates"), engine: S("Optional: the engine as dyno_cars lists it, for a kerb weight per engine"),
+      body: S("Optional: body type (hatch, estate, sedan, suv, coupe, cabrio, van, mpv, roadster, pickup, targa) when the car isn't listed"),
+      awd: { type: "boolean", description: "Four-wheel drive (quattro, 4MOTION): heavier estimate and 15 % drivetrain loss" },
+      mass_kg: { type: "number", description: "Kerb weight in kg, without driver (beats the estimate)" }, load_kg: { type: "number", description: "Driver, passengers and fuel above the kerb weight, kg (default 90)" },
+      tyre: S("Tyre size like 225/45R17, for gears and gearbox matching"), gearbox: S("Optional: a gearbox id from the gearbox list (dyno result gears.matches)"),
+      cda: { type: "number", description: "CdA in m² from the user's own coast-down" }, crr: { type: "number", description: "Rolling resistance coefficient from the user's own coast-down" },
+      ambient_c: { type: "number", description: "Air temperature, °C (default 15)" }, pressure_hpa: { type: "number", description: "Air pressure, hPa (default: from the log, else 1013.25)" },
+      correction: { type: "string", enum: ["none", "din70020"], description: "Correct power to DIN 70020 standard air" },
+    }, ["file"]), annotations: RO,
+    run: async a => {
+      const { file: _f, after: _a, ...rest } = a;
+      return ops.dyno(abs(a, "file"), rest as ops.DynoSettings, opt(a, "after"));
+    } },
+  { name: "dyno_cars", title: "Cars the dyno knows", description: "Cars (VW Group) with sourced kerb weight, drag coefficient and frontal area, by id, for the dyno's estimates. Search by words such as \"a3 8l\" or \"golf mk4\".",
+    inputSchema: obj({ query: S("Words to search for") }), annotations: RO, run: async a => ops.dynoCars(typeof a.query === "string" ? a.query : "") },
+  // @@end@@
   { name: "make_ecu_definition", title: "Make an .ecu logging definition", description: "Runs the user's me7info (from the open-source nyetlabs/me7-logger tools) to make the ME7Logger .ecu file for a flash image: where each loggable variable lives in that software. Needed to log a real ECU.",
     inputSchema: obj({ bin: FILE("the .bin"), output: FILE("the .ecu to write"), me7info: S("Optional path of me7info.exe, if it isn't on PATH or in ME7INFO") }, ["bin", "output"]),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },

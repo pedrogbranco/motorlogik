@@ -8,7 +8,8 @@
 //   .gen/test                      the core's tests, for this family
 //   build/renderer/index.html      the desktop app's page, with fonts bundled for offline use
 //   dist-web/index.html            the web page, with fonts from Google Fonts
-//   build/core                     ident.js, defmodel.js and mapfind.js for the command line and MCP server
+//   build/core                     ident.js, defmodel.js and mapfind.js for the command line and MCP server;
+//                                  with the "dyno" feature also dyno.js and its data (core/data)
 //   resources/bin, resources/installer, LICENSE   what the installer needs, with the family's names
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -82,6 +83,22 @@ for (const [k, f] of Object.entries(data)) {
   const json = readFileSync(f, "utf8").trim().replaceAll("<", "\\u003c");
   web = web.replace(`/*${k}*/null`, () => json);
 }
+// The virtual dyno (feature "dyno"): the page gets the sourced car and gearbox figures it needs for its
+// estimates, without the notes and tooth counts the command line keeps (core/data, copied to build/core).
+const dynoData = () => {
+  const d = n => JSON.parse(readFileSync(join(core, "data", n), "utf8"));
+  const vehicles = d("vehicles.json").vehicles.map(v => ({ id: v.id, make: v.make, model: v.model, generation: v.generation, body: v.body, kerb_kg: v.kerb_kg,
+    per_engine: v.per_engine, cd: v.cd, cd_range: v.cd_range, frontal_area_m2: v.frontal_area_m2, width_mm: v.width_mm, height_mm: v.height_mm,
+    confidence: v.confidence, sources: (v.sources || []).map(x => x.url).filter(Boolean) }));
+  const gearboxes = d("gearboxes.json").gearboxes.map(g => ({ id: g.id, make: g.make, family: g.family, code: g.code, ratios: g.ratios,
+    final_drive: g.final_drive, final_per_gear: g.final_per_gear, used_in: (g.used_in || []).slice(0, 2), confidence: g.confidence }));
+  return { vehicles, gearboxes };
+};
+if (features.has("dyno")) {
+  if (!web.includes("/*DYNODATA*/null")) throw new Error("ui/editor.tpl.html has no /*DYNODATA*/null marker");
+  const json = JSON.stringify(dynoData()).replaceAll("<", "\\u003c");
+  web = web.replace("/*DYNODATA*/null", () => json);
+}
 
 // Syntax-check every inline script, so a broken page never ships.
 for (const [, js] of web.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(js, { filename: "index.html" });
@@ -102,6 +119,10 @@ for (const n of ["ident.js", "mapfind.js", "defmodel.js"]) {
   if (f) put(join(app, "build/core", n), fill(readFileSync(f, "utf8"), `ui/parts/${n}`));
 }
 for (const [n, f] of Object.entries(F.coreFiles ?? {})) put(join(app, "build/core", n), readFileSync(join(app, f), "utf8"));
+if (features.has("dyno")) {
+  put(join(app, "build/core/dyno.js"), fill(readFileSync(join(core, "ui/parts/dyno.js"), "utf8"), "ui/parts/dyno.js"));
+  for (const n of ["vehicles.json", "gearboxes.json"]) cpSync(join(core, "data", n), join(app, "build/core", n));
+}
 
 // Installer pieces with the family's names, and the licence the installer shows.
 put(join(app, "resources/bin", `${F.CLI}.cmd`), fill(readFileSync(join(core, "resources/bin/app.cmd"), "utf8"), "resources/bin/app.cmd"));

@@ -20,6 +20,8 @@ Questions, like whether your ECU works, go in [Discussions](https://github.com/p
 - `core/` holds the code every app shares: the TypeScript (command line, MCP server, map engine,
   K-line diagnosis, desktop app), the editor page, fonts, tests and build scripts. Names and texts
   that differ per family are written as `@@KEY@@`.
+- `core/data/` holds the sourced car and gearbox figures the virtual dyno (`core/ui/parts/dyno.js`, the
+  `dyno` feature, in Motorlogik ME7 for now) estimates from; see `docs/ideas/virtual-dyno.md`.
 - `apps/<family>/` holds only what differs: `family.json` (the value of every key, the family's
   features and bundled tools), how it identifies a read and finds maps (`ui/parts`), its own tests,
   icon and installer settings. Motorlogik ME7 also keeps its built-in maps, logging, flash reading and mods

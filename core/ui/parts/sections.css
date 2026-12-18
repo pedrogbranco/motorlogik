@@ -69,6 +69,24 @@
 .ctip b{font-weight:700}
 
 /* @@end@@ */
+/* @@if dyno@@ */
+/* Log: dyno */
+.dyno{display:grid;gap:12px}
+.dycar summary{cursor:pointer;font-weight:700;min-height:32px}
+.dygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;align-items:end;margin-top:8px}
+.dygrid input:not([type]),.dygrid input[inputmode]{min-height:44px;border-radius:12px;border:1px solid var(--outline);background:var(--bg);padding:0 10px;font-size:16px;width:100%;color:var(--ink)}
+.dyheads{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.dyhead p{margin:2px 0}
+.dypeak{font:500 16px/1.4 "Roboto Flex",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.dypeak b{font-size:24px;font-weight:800}
+.dytable{overflow-x:auto}
+.dytable table{border-collapse:collapse;font:500 13px/1.3 "Roboto Flex",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dytable caption{text-align:left;font-weight:700;padding:4px 0;color:var(--ink2)}
+.dytable th,.dytable td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.dytable th{color:var(--ink2);font-weight:600}
+.dyused ul{margin:6px 0;padding-left:20px;display:grid;gap:4px}
+.dyest{display:inline-block;border-radius:6px;padding:0 6px;background:var(--tc);color:var(--ontc);font-size:12px;font-weight:700}
+/* @@end@@ */
 /* Flash / Diagnose */
 .hero .mtitle{margin-bottom:10px}
 .soon{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:16px;background:var(--tc);color:var(--ontc);font-weight:600}

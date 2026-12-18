@@ -1,0 +1,32 @@
+<section class="card dyno" id="dyno" aria-label="Virtual dyno">
+  <div class="charthead"><h2><span class="ms" aria-hidden="true">speed</span>Dyno</h2><span class="muted" id="dyWhat">Wheel power and torque from a full-throttle pull. It only reads the log.</span></div>
+  <div class="row">
+   <button class="btn fill" id="dyRun"><span class="ms" aria-hidden="true">play_arrow</span>Run on the open log</button>
+   <button class="btn tonal" id="dyOpen"><span class="ms" aria-hidden="true">folder_open</span>Open a pull log</button>
+   <button class="btn out" id="dyCmp"><span class="ms" aria-hidden="true">compare_arrows</span>Compare with another log</button>
+   <button class="btn out" id="dyClr" hidden><span class="ms" aria-hidden="true">close</span>Drop the comparison</button>
+  </div>
+  <p class="muted">Reads ME7Logger and VCDS logs, CAN captures (candump or Vector ASC, VW PQ Motor_1 and Bremse_3) and OBD2 CSV logs. Pull in one gear (3rd is best) from about 2000 rpm to near the limiter, on a flat road. A coast-down in the same log (neutral from about 120 to 30 km/h, both ways) measures the drag.</p>
+  <details class="dycar" id="dyCarBox">
+   <summary>The car <span class="muted" id="dyCarSum"></span></summary>
+   <p class="muted">Anything left empty is estimated from the car's sourced figures, else its body type, else a generic value, and the result says which.</p>
+   <div class="dygrid">
+    <label class="sl">Car<input id="dyCar" list="dyCars" placeholder="Search: A3 8L, Golf Mk4…" spellcheck="false" autocomplete="off"></label>
+    <datalist id="dyCars"></datalist>
+    <label class="sl">Engine<select id="dyEng"><option value="">Not listed or not sure</option></select></label>
+    <label class="sl">Body, if the car isn't listed<select id="dyBody"><option value="">Not sure</option><option>hatch</option><option>estate</option><option>sedan</option><option>suv</option><option>coupe</option><option>cabrio</option><option>roadster</option><option>mpv</option><option>van</option><option>pickup</option></select></label>
+    <label class="ck"><input type="checkbox" id="dyAwd"> Four-wheel drive (quattro, 4MOTION)</label>
+    <label class="sl">Kerb weight, kg<input id="dyMass" inputmode="decimal" placeholder="estimated"></label>
+    <label class="sl">Driver and fuel, kg<input id="dyLoad" inputmode="decimal" placeholder="90"></label>
+    <label class="sl">Tyre<input id="dyTyre" placeholder="225/45R17" spellcheck="false"></label>
+    <label class="sl">CdA, m²<input id="dyCda" inputmode="decimal" placeholder="coast-down or estimated"></label>
+    <label class="sl">Crr<input id="dyCrr" inputmode="decimal" placeholder="coast-down or 0.012"></label>
+    <label class="sl">Air, °C<input id="dyTemp" inputmode="decimal" placeholder="15"></label>
+    <label class="sl">Air pressure, hPa<input id="dyHpa" inputmode="decimal" placeholder="from the log, else 1013"></label>
+    <label class="ck"><input type="checkbox" id="dyDin"> Correct to DIN 70020 (1013 hPa, 20 °C)</label>
+   </div>
+  </details>
+  <div class="chartbox" id="dyBox" hidden><canvas id="dyChart" aria-label="Wheel power and torque against rpm"></canvas><div class="ctip" id="dyTip" hidden></div></div>
+  <div id="dyOut"></div>
+  <input type="file" id="fDyno" accept=".csv,.log,.asc,.txt,text/plain" hidden>
+ </section>

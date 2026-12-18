@@ -1045,7 +1045,11 @@ async function loadFile(inp, which) {
  try {
   if (which === "L") {
    stopLive(true);
-   st.log = parseLog(await f.text(), f.name);
+   const text = await f.text();
+   st.log = parseLog(text, f.name);
+   <!-- @@if dyno@@ -->
+   st.log.text = text; // the dyno reads the log as written (VCDS keeps a time column per block)
+   <!-- @@end@@ -->
    setMode("hits"); refresh(); snack(`Log loaded: ${st.log.rows} samples.`); return;
   }
   <!-- @@if me7@@ -->
@@ -1854,6 +1858,11 @@ $("#logbox").addEventListener("click", e => {
  if (e.target.closest("#rplay")) { if (st.live.mode === "replay") stopLive(); else startReplay(); }
 });
 /*#include sections.js*/
+<!-- @@if dyno@@ -->
+const DYNO_DATA = /*DYNODATA*/null;
+/*#include dyno.js*/
+/*#include dynoui.js*/
+<!-- @@end@@ -->
 addEventListener("hashchange", () => {
  const h = location.hash.slice(1);
  if (SECS.includes(h)) { if (h !== st.sec) showSec(h); return; }

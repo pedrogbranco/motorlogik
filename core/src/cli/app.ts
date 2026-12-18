@@ -42,6 +42,17 @@ Files (@@HELP_FILES@@)
                                            MAP sensor scaling (DSLGRAD, DSLOFS): what the file reads now,
                                            what a Bosch part or data-sheet end points need, and with -o, write it
   @@CLI@@ log <log.csv>                      summary of a log and what to look at
+  // @@if dyno@@
+  @@CLI@@ dyno <log> [<after-log>] [car options]
+                                           virtual dyno: wheel power and torque against rpm from full-throttle
+                                           pulls (ME7Logger or VCDS logs, CAN captures, OBD2 CSV), estimated crank
+                                           power, and with a second log, before vs after. Reads logs only.
+        --car <id> --engine <name> --awd   the car, for kerb weight and drag estimates (see dyno-cars)
+        --mass <kg> --load <kg>            kerb weight (beats the estimate) and driver and fuel (default 90)
+        --tyre 225/45R17 --gearbox <id>    gear and gearbox matching   --cda --crr   from your own coast-down
+        --temp <°C> --pressure <hPa> --din ambient air, and DIN 70020 correction   --loss 0.15   drivetrain loss
+  @@CLI@@ dyno-cars [words]                  cars with sourced kerb weight and drag figures, and their ids
+  // @@end@@
   @@CLI@@ ecu-def <file.bin> [-o out.ecu] [--me7info path]
                                            .ecu logging definition, made by me7info (nyetlabs/me7-logger)
   // @@else@@
@@ -91,6 +102,9 @@ function parse(argv: string[]): Args {
   // @@else@@
   const takesValue = new Set(["o", "out", "port", "scale", "add", "set", "def", "file", "maps", "source", "confidence", "made", "author"]);
   // @@end@@
+  // @@if dyno@@
+  for (const k of ["car", "engine", "body", "mass", "load", "tyre", "gearbox", "final-drive", "loss", "cda", "crr", "temp", "pressure", "speed-factor"]) takesValue.add(k);
+  // @@end@@
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const m = a.match(/^--?([a-z0-9-]+)(?:=(.*))?$/i);
@@ -122,6 +136,43 @@ function cellEdits(m: MapDef, tokens: string[]): CellEdit[] {
 }
 
 const fmt = (v: number, d = 2) => (Number.isFinite(v) ? (+v.toFixed(d)).toString() : "–");
+
+// @@if dyno@@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function dynoText(r: any): string {
+  const one = (x: any, title = "") => {
+    const L: string[] = [];
+    if (title) L.push(title);
+    L.push(`${path.basename(x.file)}: ${x.source.label}, ${x.source.rate} samples a second${x.vehicle ? `; car ${x.vehicle}` : ""}`);
+    for (const u of x.used) L.push(`  ${(u.what + (u.estimated ? " (estimated)" : "")).padEnd(26)} ${u.value}${u.unit ? " " + u.unit : ""}  ${u.basis}`);
+    x.pulls.forEach((p: any, i: number) => {
+      L.push("", `${i === x.best ? "Best pull" : "Pull"} at ${p.startS} s: ${p.gear ? `gear ${p.gear}, ` : ""}${p.rpmFrom}-${p.rpmTo} rpm, ${p.kmhFrom}-${p.kmhTo} km/h, ${p.seconds} s`,
+        `  Peak ${p.peakWheelPs} PS (${p.peakWheelKw} kW) at the wheels at ${p.peakPowerRpm} rpm, about ${p.peakCrankPsEst} PS at the crank (estimate)`,
+        `  Peak ${p.peakWheelNm} Nm at the wheels (as engine torque) at ${p.peakTorqueRpm} rpm, about ${p.peakCrankNmEst} Nm at the crank (estimate)`);
+      const ex = ["load", "boost", "timing", "knock", "lambda"].filter(k => p.curve.some((c: any) => k in c));
+      L.push(`  ${["rpm", "wheel PS", "wheel Nm", "crank PS*", ...ex.map(k => (k === "boost" ? "boost bar" : k))].map(h => h.padStart(9)).join("")}`);
+      for (const c of p.curve.filter((c: any) => c.rpm % 500 === 0 || c.rpm === p.peakPowerRpm || c.rpm === p.peakTorqueRpm))
+        L.push(`  ${[c.rpm, c.wheelPs, c.wheelNm, c.crankPsEst, ...ex.map(k => c[k] ?? "–")].map(v => String(v).padStart(9)).join("")}`);
+    });
+    if (x.coastdown && !x.coastdown.error) L.push("", `Coast-down: CdA ${x.coastdown.cda} m², Crr ${x.coastdown.crr} from ${x.coastdown.runs.length} run(s)${x.coastdown.warnings.length ? "; " + x.coastdown.warnings.join(" ") : ""}`);
+    if (x.gears?.matches?.length) L.push(`Gearboxes that fit: ${x.gears.matches.map((m: any) => `${m.id} (${m.worstErrorPct} %)`).join(", ")}`);
+    if (x.notes.length) L.push("", ...x.notes.map((t: string) => `note  ${t}`));
+    if (x.error) L.push("", x.error);
+    return L.join("\n");
+  };
+  if (!("before" in r)) return one(r);
+  const c = r.compare, L = [one(r.before, "BEFORE"), "", one(r.after, "AFTER"), ""];
+  if (c.error) L.push(c.error);
+  else {
+    L.push(`Peak wheel power ${c.peak.beforePs} -> ${c.peak.afterPs} PS (${c.peak.deltaPs >= 0 ? "+" : ""}${c.peak.deltaPs} PS, ${c.peak.deltaPct >= 0 ? "+" : ""}${c.peak.deltaPct} %); torque ${c.peak.beforeNm} -> ${c.peak.afterNm} Nm (${c.peak.deltaNm >= 0 ? "+" : ""}${c.peak.deltaNm})`);
+    L.push(`  ${["rpm", "before PS", "after PS", "delta PS", "delta %"].map(h => h.padStart(10)).join("")}`);
+    for (const x of c.rows.filter((x: any) => x.rpm % 500 === 0)) L.push(`  ${[x.rpm, x.beforePs, x.afterPs, x.deltaPs, x.deltaPct].map(v => String(v).padStart(10)).join("")}`);
+    L.push(...c.warnings.map((w: string) => `note  ${w}`));
+  }
+  return L.join("\n");
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+// @@end@@
 
 async function main(argv: string[]): Promise<number> {
   const { pos, flags } = parse(argv), json = !!flags.json, out = (o: unknown, text: string) => console.log(json ? JSON.stringify(o, null, 2) : text);
@@ -254,6 +305,22 @@ async function main(argv: string[]): Promise<number> {
         "", ...r.findings.map(f => `${mark[f.level]} ${f.text}`)].filter(x => x !== null).join("\n"));
       return 0;
     }
+    // @@if dyno@@
+    case "dyno": {
+      const n = (k: string) => { const v = str(flags[k]); if (v == null) return undefined; if (!Number.isFinite(+v)) throw new Error(`--${k} needs a number.`); return +v; };
+      const set: ops.DynoSettings = { car: str(flags.car), engine: str(flags.engine), body: str(flags.body), awd: !!flags.awd, mass_kg: n("mass"), load_kg: n("load"),
+        tyre: str(flags.tyre), gearbox: str(flags.gearbox), final_drive: n("final-drive"), drivetrain_loss: n("loss"), cda: n("cda"), crr: n("crr"),
+        ambient_c: n("temp"), pressure_hpa: n("pressure"), speed_factor: n("speed-factor"), correction: flags.din ? "din70020" : "none", coastdown: !flags["no-coast"] };
+      const r = ops.dyno(need(rest[0], "the log file"), set, rest[1]);
+      out(r, dynoText(r));
+      return "before" in r ? (r.before.error || r.after.error ? 1 : 0) : r.error ? 1 : 0;
+    }
+    case "dyno-cars": {
+      const r = ops.dynoCars(rest.join(" "));
+      out(r, r.length ? r.map(c => `${c.id.padEnd(40)} ${c.name}${c.engines.length ? `  (${c.engines.join(", ")})` : ""}`).join("\n") : "No car matches. Try fewer words, or give the kerb weight with --mass.");
+      return 0;
+    }
+    // @@end@@
     case "ecu-def": {
       const bin = need(rest[0], "the .bin file"), o = str(flags.o) ?? str(flags.out) ?? path.basename(bin).replace(/\.bin$/i, "") + ".ecu";
       const r = await ops.makeEcuDef(bin, o, str(flags.me7info));
