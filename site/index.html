@@ -174,7 +174,7 @@ footer a{color:var(--ink)}
     <p class="lede">Free map editors for Bosch engine computers in VAG cars. One tool per ECU family, each in its own colour. Open your read, see the maps, edit, compare and save. Each one is a free app for Windows and for Macs with Apple silicon.</p>
    </div>
    <div class="cta">
-    <a class="btn fill" href="https://github.com/pedrogbranco/motorlogik/releases/download/setup-v0.1.4/Motorlogik-Setup-0.1.4.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download Motorlogik Setup</a>
+    <a class="btn fill" href="https://github.com/pedrogbranco/motorlogik/releases/download/setup-v0.1.5/Motorlogik-Setup-0.1.5.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download Motorlogik Setup</a>
     <p class="fine">One small installer for Windows: tick the tools you want and it downloads, checks and installs them. On a Mac, download each tool below.</p>
     <ul class="chips" aria-label="The five tools">
      <li><a href="#me7" style="--c:var(--me7)">ME7</a></li>
@@ -206,16 +206,16 @@ footer a{color:var(--ink)}
 
   <article class="tool" id="me7" style="--c:var(--me7)">
    <div>
-    <div class="name"><h3>Motorlogik <em>ME7</em></h3><span class="tag test">Test version 0.1.8</span></div>
+    <div class="name"><h3>Motorlogik <em>ME7</em></h3><span class="tag test">Test version 0.1.9</span></div>
     <p class="for">Bosch ME7 petrol engines in VW, Audi, Seat and Skoda. Made for ME7.5 on the 1.8T 20V. Other ME7 reads open too, with a definition for their software: ME7.1 on the 2.7T biturbo, ME7.1.1 on the 2.5 five-cylinder, and the 512 KB ECUs of the early 1.8T, the S4 B5 2.7T and the 1.4 16V.</p>
     <ul class="facts">
      <li><b>Files</b><span>.bin or .ori, a full 512 KB or 1 MB read. Reading the ECU over the cable works on 1 MB ECUs only, for now.</span></li>
      <li><b>Maps</b><span>66 named and explained maps for software 1037362999 and 1037360314. For other ME7.5 software: your definition, or the maps it confirms by itself.</span></li>
-     <li><b>Also</b><span>Live K-line logging, flash reads (in testing), diagnosis, checksums fixed with ME7Sum (on a Mac, install GMP first: <code>brew install gmp</code>), and Ask AI.</span></li>
+     <li><b>Also</b><span>Live K-line logging, flash reads (in testing), diagnosis, checksums fixed with ME7Sum (on a Mac, install GMP first: <code>brew install gmp</code>), a virtual dyno (power and torque from a logged pull, before and after a change), and Ask AI.</span></li>
     </ul>
     <div class="row">
-     <a class="btn go" href="https://github.com/pedrogbranco/motorlogik/releases/download/me7-v0.1.8/Motorlogik-ME7-Setup-0.1.8.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Windows</a>
-     <a class="btn out" href="https://github.com/pedrogbranco/motorlogik/releases/download/me7-v0.1.8/Motorlogik-ME7-0.1.8-arm64.dmg"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Mac</a>
+     <a class="btn go" href="https://github.com/pedrogbranco/motorlogik/releases/download/me7-v0.1.9/Motorlogik-ME7-Setup-0.1.9.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Windows</a>
+     <a class="btn out" href="https://github.com/pedrogbranco/motorlogik/releases/download/me7-v0.1.9/Motorlogik-ME7-0.1.9-arm64.dmg"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Mac</a>
     </div>
    </div>
    <div class="pic"><img src="/img/grid.webp" width="1048" height="851" loading="lazy" alt="The KFZW grid in Motorlogik ME7: rpm down the side, load across the top."></div>
@@ -223,16 +223,16 @@ footer a{color:var(--ink)}
 
   <article class="tool" id="edc15" style="--c:var(--edc15)">
    <div>
-    <div class="name"><h3>Motorlogik <em>EDC15</em></h3><span class="tag new">Test version 0.1.2</span></div>
+    <div class="name"><h3>Motorlogik <em>EDC15</em></h3><span class="tag new">Test version 0.1.3</span></div>
     <p class="for">Bosch EDC15 in VW, Audi, Seat and Skoda TDI: EDC15P/P+ pump-injector and EDC15V/VM with VP37 or VP44 pumps.</p>
     <ul class="facts">
      <li><b>Files</b><span>.bin or .ori, usually 512 KB (256 KB and 1 MB accepted)</span></li>
      <li><b>Maps</b><span>The maps the file describes itself, with raw values, named by address. Import a definition to name and scale them.</span></li>
-     <li><b>Checksums</b><span>Not fixed: correct them with an EDC15 checksum tool before flashing.</span></li>
+     <li><b>Checksums</b><span>Corrected on save when the file as opened matches the TDI v4.1 or v4.1-2002 layout. Otherwise it keeps the old ones: correct them with an EDC15 checksum tool before flashing.</span></li>
     </ul>
     <div class="row">
-     <a class="btn go" href="https://github.com/pedrogbranco/motorlogik/releases/download/edc15-v0.1.2/Motorlogik-EDC15-Setup-0.1.2.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Windows</a>
-     <a class="btn out" href="https://github.com/pedrogbranco/motorlogik/releases/download/edc15-v0.1.2/Motorlogik-EDC15-0.1.2-arm64.dmg"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Mac</a>
+     <a class="btn go" href="https://github.com/pedrogbranco/motorlogik/releases/download/edc15-v0.1.3/Motorlogik-EDC15-Setup-0.1.3.exe"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Windows</a>
+     <a class="btn out" href="https://github.com/pedrogbranco/motorlogik/releases/download/edc15-v0.1.3/Motorlogik-EDC15-0.1.3-arm64.dmg"><svg class="ico" aria-hidden="true"><use href="#i-dl"/></svg>Download for Mac</a>
     </div>
    </div>
    <div class="pic"><img src="/img/shot-edc15.webp" width="1600" height="930" loading="lazy" alt="Motorlogik EDC15's start screen."></div>
@@ -354,7 +354,8 @@ footer a{color:var(--ink)}
    <div class="card" style="background:var(--s2)"><h3>And around them</h3>
     <ul class="yes">
      <li><span><b>The ECU over a K-line cable:</b> identification, fault codes, measuring blocks; on ME7 also logging and flash reads</span></li>
-     <li><span><b>ME7 checksums</b> fixed with ME7Sum</span></li>
+     <li><span><b>Checksums</b> fixed with ME7Sum on ME7, and corrected by EDC15 for the TDI v4.1 layouts</span></li>
+     <li><span><b>A virtual dyno</b> in ME7: power and torque from a logged pull</span></li>
      <li><span><b>Ask AI</b> through KADO, free with Gemini, or copy a map as text for any chat</span></li>
      <li><span><b>A command line and MCP server</b> for Claude Desktop and AI agents</span></li>
     </ul>
@@ -371,7 +372,7 @@ claude mcp add motorlogik-med9 -- cmd /c motorlogik-med9 mcp</code></pre>
   <div class="head"><h2>Before you flash</h2><p class="muted">These are test versions. They help you read and change maps; they don't make a file safe to flash on their own.</p></div>
   <div class="safe">
    <div class="card"><h3>Keep your original</h3><p>Make a full read with a proven tool before changing anything, try on a bench ECU first, and change one thing at a time while you log.</p></div>
-   <div class="card"><h3>Fix the checksums</h3><p>Only ME7 fixes checksums. The other four save the file with its old checksums, and the ECU won't run it until a checksum tool for that ECU corrects them.</p></div>
+   <div class="card"><h3>Fix the checksums</h3><p>ME7 fixes checksums with ME7Sum. EDC15 corrects them when the file as opened matches a layout it knows (TDI v4.1 or v4.1-2002), and says so when it doesn't. M3.8, EDC16 and MED9 save the file with its old checksums. Until a checksum tool for that ECU corrects them, the ECU won't run it.</p></div>
    <div class="card"><h3>Stay road legal</h3><p>There are no one-click EGR, DPF or fault-code delete presets. Such maps can be edited like any other once they're identified, but emissions changes can make a car illegal on public roads.</p></div>
   </div>
   <p class="warn" style="margin-top:16px"><b>Tuning can damage an engine.</b> A wrong map or a wrong file can leave a car that won't start. Check every file in a second tool before you flash it. Motorlogik comes with no warranty, and you drive at your own risk.</p>
@@ -390,7 +391,7 @@ claude mcp add motorlogik-med9 -- cmd /c motorlogik-med9 mcp</code></pre>
     <ul>
      <li><b>nyetlabs:</b> <a href="https://github.com/nyetlabs/ME7Sum">ME7Sum</a> (ME7 checksums), <a href="https://github.com/nyetlabs/me7-logger">me7info and me7logger</a> (ME7 variables and logging) and <a href="https://github.com/nyetlabs/xdfkit">xdfkit</a> (reads XDF, WinOLS KP, A2L and DAMOS definitions in all five tools).</li>
      <li><b>NefMoto:</b> ME7's flash reads are ported from the NefMoto ME7 ECU Flasher.</li>
-     <li><b>MTX Electronics:</b> EDC15's checksum correction (TDI v4.1 and v4.1-2002 layouts) is ported from <a href="https://github.com/mtx-electronics/vag-checksum-fix">VAG Checksum Fix</a> (GPL 3.0).</li>
+     <li><b>MTX Electronics:</b> EDC15's checksum correction (TDI v4.1 and v4.1-2002 layouts) is ported from <a href="https://github.com/mtx-electronics/vag-checksum-fix">VAG Checksum Fix</a> (GPL 3.0), in EDC15 0.1.3.</li>
     </ul></div>
   </div>
  </div>

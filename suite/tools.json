@@ -1,14 +1,14 @@
 {
-  "version": "0.1.4",
+  "version": "0.1.5",
   "repo": "pedrogbranco/motorlogik",
   "tools": [
     {
-      "id": "ME7", "name": "Motorlogik ME7", "tag": "me7-v0.1.8", "file": "Motorlogik-ME7-Setup-0.1.8.exe", "build": "motorlogik-me7",
-      "about": "Bosch ME7.5 petrol engines, like the 1.8T 20V. Map editor with 66 named maps for software 1037362999 and 1037360314, K-line logging, flash reads (in testing), diagnosis, and checksums fixed with ME7Sum."
+      "id": "ME7", "name": "Motorlogik ME7", "tag": "me7-v0.1.9", "file": "Motorlogik-ME7-Setup-0.1.9.exe", "build": "motorlogik-me7",
+      "about": "Bosch ME7.5 petrol engines, like the 1.8T 20V. Map editor with 66 named maps for software 1037362999 and 1037360314, K-line logging, flash reads (in testing), diagnosis, checksums fixed with ME7Sum, and a virtual dyno from logged pulls."
     },
     {
-      "id": "EDC15", "name": "Motorlogik EDC15", "tag": "edc15-v0.1.2", "file": "Motorlogik-EDC15-Setup-0.1.2.exe", "build": "motorlogik-edc15",
-      "about": "Bosch EDC15 in VW, Audi, Seat and Skoda TDI: EDC15P/P+ pump-injector and EDC15V/VM with VP37 or VP44 pumps. Checksums are not fixed."
+      "id": "EDC15", "name": "Motorlogik EDC15", "tag": "edc15-v0.1.3", "file": "Motorlogik-EDC15-Setup-0.1.3.exe", "build": "motorlogik-edc15",
+      "about": "Bosch EDC15 in VW, Audi, Seat and Skoda TDI: EDC15P/P+ pump-injector and EDC15V/VM with VP37 or VP44 pumps. Checksums are corrected for the TDI v4.1 and v4.1-2002 layouts."
     },
     {
       "id": "M38", "name": "Motorlogik M3.8", "tag": "m38-v0.1.2", "file": "Motorlogik-M3.8-Setup-0.1.2.exe", "build": "motorlogik-m38",
