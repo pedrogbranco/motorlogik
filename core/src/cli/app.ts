@@ -56,8 +56,13 @@ Files (@@HELP_FILES@@)
   @@CLI@@ ecu-def <file.bin> [-o out.ecu] [--me7info path]
                                            .ecu logging definition, made by me7info (nyetlabs/me7-logger)
   // @@else@@
+  // @@if checksum@@
+        The input file is never changed. @@CHECKSUM_CLI@@
+  @@CLI@@ checksum <file.bin>                     whether the file's checksums all match a known layout
+  // @@else@@
         The input file is never changed. Checksums are NOT fixed: correct them with
         @@CHECKSUM_TOOL@@ before flashing.
+  // @@end@@
   // @@end@@
 
 // @@if me7@@
@@ -219,6 +224,18 @@ async function main(argv: string[]): Promise<number> {
       // @@end@@
       return 0;
     }
+    // @@if checksum@@
+    case "checksum": {
+      const r = ops.checksums(need(rest[0], "the .bin file"));
+      const lines = [r.ok ? `${path.basename(r.file)}: every checksum matches the ${r.layout} layout.` : `${path.basename(r.file)}: ${r.why}`];
+      for (const l of r.layouts) {
+        lines.push(`  ${l.layout}: ${l.matching} of ${l.total} match`);
+        for (const g of l.regions) lines.push(`    ${g.start.padEnd(8)} stored at ${g.store.padEnd(8)} ${g.stored.padEnd(11)} calculated ${g.calculated.padEnd(11)} ${g.ok ? "ok" : "differs"}`);
+      }
+      out(r, lines.join("\n"));
+      return r.ok ? 0 : 1;
+    }
+    // @@end@@
     case "diff": {
       // @@if me7@@
       const r = await ops.compareFiles(need(rest[0], "the first .bin"), need(rest[1], "the second .bin"), str(flags.def));

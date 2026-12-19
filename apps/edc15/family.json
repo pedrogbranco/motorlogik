@@ -27,7 +27,7 @@
  "KADO_ABOUT": "a Bosch EDC15 diesel engine computer (VW, Audi, Seat and Skoda TDI)",
  "KADO_MAPS": "Its maps come from a definition file the user imported, or are found in the file from each map's own description (then values and axes are raw numbers, named by address, and nobody knows what the map controls: never guess). @@NAME@@ has no built-in maps and no notes of its own on them.",
  "KADO_RISKS": "smoke, exhaust gas temperature, overboost and turbo speed, injection timing, and torque on the clutch and gearbox.",
- "META": " (EDC15P/P+ pump-injector, EDC15V/VM with VP37/VP44 pumps). Open a flash read and it finds the maps the file describes itself (raw values, named by address); import the definition for its software (XDF, WinOLS KP or CSV, A2L or DAMOS) to name and scale them. Edit maps in a heat grid or rotate a 3D surface, compare two files, place a CSV log on the tables and save the edited bin. It has no built-in maps, never guesses what a map is and doesn't fix checksums. A WinOLS or TunerPro style tool in a blue, black and white theme on Material 3 Expressive.",
+ "META": " (EDC15P/P+ pump-injector, EDC15V/VM with VP37/VP44 pumps). Open a flash read and it finds the maps the file describes itself (raw values, named by address); import the definition for its software (XDF, WinOLS KP or CSV, A2L or DAMOS) to name and scale them. Edit maps in a heat grid or rotate a 3D surface, compare two files, place a CSV log on the tables and save the edited bin. It has no built-in maps, never guesses what a map is and corrects checksums on save when the file as opened checks out (TDI v4.1 and v4.1-2002 layouts). A WinOLS or TunerPro style tool in a blue, black and white theme on Material 3 Expressive.",
  "COLOUR_NOTE": "deep blue on white by day, light blue on black by night",
  "THEME_PRI": "--pri:light-dark(@@COLOR@@,#4c8dff);--onpri:light-dark(#fff,#041e49);--pc:light-dark(#d8e6ff,#0a1f44);--onpc:light-dark(#041e49,#d8e6ff);",
  "THEME_HI": "light-dark(#0842a0,#6ea8ff)",
@@ -40,7 +40,12 @@
  "AI_FOUND": "Found in the file from the map's own description: its size and axes are real, but @@NAME@@ doesn't know what it controls, and values and axes are raw (unscaled) numbers. Axis inputs are ECU memory addresses. Don't assume what the map is.",
  "READS": "EDC15 reads",
  "BANNER_SIZES": ".bin or .ori, usually 512 KB",
+ "features": [
+  "checksum"
+ ],
  "tools": [
   "xdfkit"
- ]
+ ],
+ "CHECKSUM_SAVE": "Saving checks the checksums of the file as opened: when all of them match one layout @@NAME@@ knows (TDI v4.1 or TDI v4.1-2002, ported from MTX Electronics' GPL VAG Checksum Fix), it corrects them in the saved copy and says so. Otherwise it saves the bin with the old checksums and says why: then fix them with @@CHECKSUM_TOOL@@ before flashing; an ECU with wrong checksums may not start.",
+ "CHECKSUM_CLI": "The output's checksums are corrected\n        when every checksum of the input matches one known layout (TDI v4.1 or v4.1-2002); otherwise\n        they are NOT fixed: correct them with @@CHECKSUM_TOOL@@ before flashing."
 }

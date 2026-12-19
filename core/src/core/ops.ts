@@ -52,6 +52,27 @@ export const NO_DEF = "@@NAME@@ has no built-in maps, so it needs the definition
 export const FOUND_NOTE = "@@FOUND_NOTE@@";
 export const CHECKSUMS = "Checksums are NOT fixed. Correct them with @@CHECKSUM_TOOL@@ before flashing: an ECU with wrong checksums may not start. Keep the original read.";
 // @@end@@
+// @@if checksum@@
+type Fix = { ok: true; bytes: Uint8Array; layout: string; name: string; count: number; fixed: number } | { ok: false; why: string };
+type ChecksumJs = {
+  checksumReport(b: Uint8Array): { layout: string; name: string; ok: number; regions: { start: number; store: number; stored: number; calc: number }[] }[];
+  checksumDetect(b: Uint8Array): { layout: string | null; name?: string; count?: number; why?: string };
+  checksumFix(orig: Uint8Array, edited: Uint8Array): Fix;
+};
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const sums = () => require(path.join(__dirname, "checksum.js")) as ChecksumJs;
+const hex = (n: number) => "0x" + n.toString(16).toUpperCase();
+/** The checksums of a file as it is: which layout all of them match, and each region. Changes nothing. */
+export function checksums(file: string) {
+  const b = readBin(file), d = sums().checksumDetect(b);
+  return { file: path.resolve(file), layout: d.name ?? null, ok: !!d.layout, why: d.why ?? "",
+    layouts: sums().checksumReport(b).map(r => ({ layout: r.name, matching: r.ok, total: r.regions.length,
+      regions: r.regions.map(g => ({ start: hex(g.start), store: hex(g.store), stored: hex(g.stored), calculated: hex(g.calc), ok: g.stored === g.calc })) })) };
+}
+const fixNote = (f: Fix) => f.ok
+  ? `Checksums corrected: all ${f.count} checksums of the input matched the ${f.name} layout; ${f.fixed} changed in the output, which was checked again. Keep the original read.`
+  : `Checksums are NOT fixed: ${f.why} Correct them with @@CHECKSUM_TOOL@@ before flashing: an ECU with wrong checksums may not start. Keep the original read.`;
+// @@end@@
 
 // @@if !me7@@
 /** The maps of one image: from the definition `def` (checked against that image by xdfkit) plus the
@@ -175,6 +196,9 @@ export async function editFile(input: string, output: string, changes: Change[],
   // @@if me7@@
   const auto: string[] = [];
   // @@end@@
+  // @@if checksum@@
+  const orig = b.slice();
+  // @@end@@
   const results = changes.map(ch => {
     const m = mapIn(cat, ch.map);
     // @@if me7@@
@@ -188,6 +212,10 @@ export async function editFile(input: string, output: string, changes: Change[],
     if (!edits) throw new Error(`Say what to change in ${m.n}: cells, scale, add or set.`);
     return writeCells(b, m, edits);
   });
+  // @@if checksum@@
+  const fix = sums().checksumFix(orig, b);
+  if (fix.ok) b.set(fix.bytes);
+  // @@end@@
   writeFileSync(output, b);
   const clamped = results.flatMap(r => r.changed.filter(c => c.clamped).map(c => `${r.map} row ${c.row} column ${c.col}`));
 // @@if me7@@
@@ -301,7 +329,12 @@ export function makeEcuDef(bin: string, out: string, me7info?: string): Promise<
 // @@else@@
   const raw = changes.some(ch => mapIn(cat, ch.map).found);
   return { output: path.resolve(output), software: i.software, definition: cat.from, results, clamped,
+    // @@if checksum@@
+    checksums: fix.ok ? { corrected: true, layout: fix.name, changed: fix.fixed, total: fix.count } : { corrected: false, why: fix.why },
+    warning: [fixNote(fix), cat.kind === "imported" ? `Addresses from ${cat.from}.` : "", raw ? "Raw values changed in a map found in the file: @@NAME@@ doesn't know what it controls." : "", ...identWarnings(i)].filter(Boolean).join(" ") };
+    // @@else@@
     warning: [CHECKSUMS, cat.kind === "imported" ? `Addresses from ${cat.from}.` : "", raw ? "Raw values changed in a map found in the file: @@NAME@@ doesn't know what it controls." : "", ...identWarnings(i)].filter(Boolean).join(" ") };
+    // @@end@@
 // @@end@@
 }
 

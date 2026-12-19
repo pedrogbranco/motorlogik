@@ -114,7 +114,7 @@ cpSync(join(app, "resources/icon.png"), join(app, "build/renderer/icon.png"));
 
 // The command line and MCP server identify files, read definitions and find maps with the page's own code.
 // "coreFiles" adds the family's own: {"defs.json": "ui/editor_defs.json"} copies that file to build/core/defs.json.
-for (const n of ["ident.js", "mapfind.js", "defmodel.js"]) {
+for (const n of ["ident.js", "mapfind.js", "defmodel.js", "checksum.js"]) {
   const f = [join(app, "ui/parts", n), join(core, "ui/parts", n)].find(existsSync);
   if (f) put(join(app, "build/core", n), fill(readFileSync(f, "utf8"), `ui/parts/${n}`));
 }

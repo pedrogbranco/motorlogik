@@ -224,7 +224,11 @@ const SYSTEM = [
   "Point out risks to the engine (knock, lean mixture, overboost, exhaust temperature) when a change could cause them.",
   // @@else@@
   "Point out risks when a change could cause them: @@KADO_RISKS@@",
+// @@if checksum@@
+  "Saving corrects the checksums only when every checksum of the file as opened matches a known layout; the save message says so. Otherwise remind the user to correct them with @@CHECKSUM_TOOL@@ before flashing.",
+// @@else@@
   "Remind the user that edited files need their checksums corrected with @@CHECKSUM_TOOL@@ before flashing.",
+// @@end@@
   // @@end@@
   "Be brief and concrete.",
 ].join(" ");

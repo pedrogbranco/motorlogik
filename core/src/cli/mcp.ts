@@ -66,7 +66,11 @@ const TOOLS: Tool[] = [
   // @@if me7@@
   { name: "edit_map", title: "Edit a map into a new file", description: "Changes one map and writes the result to a NEW file; the input is never modified. Give either cells (1-based row/col with new values), or scale (multiply every cell), add (add to every cell) or set (every cell to one value). Values are clamped to what the map can hold. Checksums are NOT fixed: the user must run ME7Sum (or @@NAME@@'s Flash screen) before flashing. Show the user what changed.",
   // @@else@@
+// @@if checksum@@
+  { name: "edit_map", title: "Edit a map into a new file", description: "Changes one map and writes the result to a NEW file; the input is never modified. Give either cells (1-based row/col with new values), or scale (multiply every cell), add (add to every cell) or set (every cell to one value). Values are clamped to what the map can hold. Checksums are corrected in the new file when every checksum of the input matches one known layout (see checksums in the result); otherwise they are NOT fixed and the user must correct them with @@CHECKSUM_TOOL@@ before flashing. Show the user what changed.",
+// @@else@@
   { name: "edit_map", title: "Edit a map into a new file", description: "Changes one map and writes the result to a NEW file; the input is never modified. Give either cells (1-based row/col with new values), or scale (multiply every cell), add (add to every cell) or set (every cell to one value). Values are clamped to what the map can hold. Checksums are NOT fixed: the user must correct them with @@CHECKSUM_TOOL@@ before flashing. Show the user what changed.",
+// @@end@@
   // @@end@@
     inputSchema: obj({
       // @@if me7@@
@@ -184,7 +188,11 @@ ECU tools use a KKL cable on a COM port, or "sim" for the simulated ECU. Ask bef
 // @@else@@
 const INSTRUCTIONS = `@@NAME@@ tools for @@ABOUT@@@@MCP_INTRO@@
 @@MCP_MAPS@@
+// @@if checksum@@
+Edits always go to a new file. Its checksums are corrected only when every checksum of the input matches one known layout; edit_map says which. When it says they are NOT fixed, tell the user to correct them with @@CHECKSUM_TOOL@@ before flashing. Either way, tell the user to keep the original read. @@NAME@@ doesn't read or write the ECU's flash.
+// @@else@@
 Edits always go to a new file and never fix checksums: tell the user to correct them with @@CHECKSUM_TOOL@@ before flashing, and to keep the original read. @@NAME@@ doesn't read or write the ECU's flash.
+// @@end@@
 ECU tools use a KKL cable on a COM port, or "sim" for the simulated ECU. @@KW1281@@ Ask before clearing fault codes. Explain changes in terms of what the engine will do (@@MCP_RISKS@@), and recommend logging after each change.`;
 // @@end@@
 

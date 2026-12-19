@@ -267,7 +267,11 @@ input[type=file]{display:none}
    <!-- @@if me7@@ -->
    <details><summary>Before you flash</summary><p class="muted">The exported bin has the old checksums. The ECU won't start on it until they are fixed. Run it through ME7Sum (free, open source) or WinOLS; in the desktop app @@NAME@@ can run ME7Sum for you:</p><pre><code>me7sum edited.bin fixed.bin</code></pre><p class="muted">Flash <code>fixed.bin</code> with NefMoto (K-line, KKL or K+DCAN cable). Keep a full read of the original first. If ME7Sum reports errors it can't fix, the file's checksum routine may be modified: use WinOLS.</p></details>
    <!-- @@else@@ -->
+   <!-- @@if checksum@@ -->
+   <details open><summary>Before you flash</summary><p class="muted">@@CHECKSUM_SAVE@@ Keep a full read of the original first.</p></details>
+   <!-- @@else@@ -->
    <details open><summary>Before you flash</summary><p class="muted">The saved bin keeps the old checksums: @@NAME@@ doesn't correct them. Fix them with @@CHECKSUM_TOOL@@ before flashing; an ECU with wrong checksums may not start. Keep a full read of the original first.</p></details>
+   <!-- @@end@@ -->
    <!-- @@end@@ -->
   </div>
  </aside>
@@ -351,6 +355,9 @@ const DEF = /*DEFS*/null; // empty: @@NAME@@ ships no built-in maps
 /*#include ident.js*/
 /*#include defmodel.js*/
 /*#include mapfind.js*/
+<!-- @@if checksum@@ -->
+/*#include checksum.js*/
+<!-- @@end@@ -->
 <!-- @@end@@ -->
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -381,7 +388,23 @@ const PED = ["wped_w", "wped"];
 const DEFAULT_CTX = "";
 <!-- @@if !me7@@ -->
 const NOCAT = {kind: "none", maps: [], missing: []};
+<!-- @@if checksum@@ -->
+const CHK = "Fix them with @@CHECKSUM_TOOL@@ before flashing: an ECU with wrong checksums may not start. Keep the original read.";
+const SAVE_NOTE = "Saving corrects the checksums when the file as opened checks out.";
+/** The bin to save: the edits with corrected checksums (checksum.js), or the edits as they are with the reason. */
+function savedBin() {
+ const r = checksumFix(st.A.orig, st.A.bytes);
+ if (r.ok) return {bytes: r.bytes, ok: true, title: `Saved with corrected checksums (${r.name}).`,
+  note: `@@NAME@@ checked all ${r.count} checksums of the file as opened against the ${r.name} layout, corrected ${r.fixed} of them in the saved copy and checked them again. Keep the original read.`,
+  line: `Checksums corrected: ${r.name} layout, ${r.fixed} of ${r.count} changed.`};
+ return {bytes: st.A.bytes, ok: false, title: "Saved. Checksums are NOT fixed.", note: `${r.why} ${CHK}`,
+  line: `CHECKSUMS ARE NOT FIXED: ${r.why} Correct them with @@CHECKSUM_TOOL@@ before flashing.`};
+}
+<!-- @@else@@ -->
 const CHK = "@@NAME@@ doesn't correct checksums. Fix them with @@CHECKSUM_TOOL@@ before flashing: an ECU with wrong checksums may not start. Keep the original read.";
+const SAVE_NOTE = "Saving doesn't fix checksums.";
+function savedBin() { return {bytes: st.A.bytes, ok: false, title: "Saved. Checksums are NOT fixed.", note: CHK, line: "CHECKSUMS ARE NOT FIXED. Correct them with @@CHECKSUM_TOOL@@ before flashing."}; }
+<!-- @@end@@ -->
 <!-- @@end@@ -->
 
 <!-- @@if !me7@@ -->
@@ -1195,7 +1218,7 @@ function openA(f) {
  $("#fa").textContent = idLine(f);
  if (st.B.self) $("#fb").textContent = "The file as opened";
  $("#banner").textContent = MAPS.length
-  ? `Editing ${f.name} with the maps from ${f.cat.from}. Yellow rings show cells that differ from ${st.B.self ? "the file as opened" : st.B.name}. Saving doesn't fix checksums.`
+  ? `Editing ${f.name} with the maps from ${f.cat.from}. Yellow rings show cells that differ from ${st.B.self ? "the file as opened" : st.B.name}. ${SAVE_NOTE}`
   : `Opened ${f.name}. Import the definition for its software to see its maps.`;
 }
 /** Warnings about the file itself: not a read this app is made for, or a software number found only next to the hardware number. */
@@ -1324,11 +1347,11 @@ function zip(files) {
  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, csize, 4], [16, off, 4], [20, 0, 2]].forEach(([o, v, s]) => (s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true)));
  return new Blob([...parts, ...cen, end], {type: "application/zip"});
 }
-function changeLog() {
+function changeLog(sum) {
  <!-- @@if me7@@ -->
  const A = st.A.bytes, O = st.A.orig, lines = [`Edited with @@NAME@@ from ${st.A.name} (software ${st.A.sw}).`, "CHECKSUMS ARE NOT FIXED. Run ME7Sum or WinOLS before flashing.", ""];
  <!-- @@else@@ -->
- const A = st.A.bytes, O = st.A.orig, lines = [`Edited with @@NAME@@ from ${st.A.name} (part number ${st.A.pn || "not found"}, software ${st.A.sw || "not found"}), maps from ${st.A.cat.from || "no definition"}.`, "CHECKSUMS ARE NOT FIXED. Correct them with @@CHECKSUM_TOOL@@ before flashing.", ""];
+ const A = st.A.bytes, O = st.A.orig, lines = [`Edited with @@NAME@@ from ${st.A.name} (part number ${st.A.pn || "not found"}, software ${st.A.sw || "not found"}), maps from ${st.A.cat.from || "no definition"}.`, (sum || savedBin()).line, ""];
  <!-- @@end@@ -->
  for (const m of MAPS) {
   if (!differs(m, A, O)) continue;
@@ -1360,18 +1383,19 @@ $("#exp").addEventListener("click", async () => {
  <!-- @@else@@ -->
  if (!DL) {
   // A plain browser: download the bin and its change list.
-  const z = zip([{name: base + ".bin", data: st.A.bytes}, {name: base + "-changes.txt", data: changeLog()}]), a = document.createElement("a");
+  const sum = savedBin(), z = zip([{name: base + ".bin", data: sum.bytes}, {name: base + "-changes.txt", data: changeLog(sum)}]), a = document.createElement("a");
   a.href = URL.createObjectURL(z); a.download = base + ".zip"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  showText("Saved as a download. Checksums are NOT fixed.", `${base}.zip holds ${base}.bin and ${base}-changes.txt.\n\n${CHK}`);
+  showText(`Saved as a download. ${sum.title}`, `${base}.zip holds ${base}.bin and ${base}-changes.txt.\n\n${sum.note}`);
   return;
  }
  <!-- @@end@@ -->
- const z = zip([{name: base + ".bin", data: st.A.bytes}, {name: base + "-changes.txt", data: changeLog()}]);
  <!-- @@if me7@@ -->
+ const z = zip([{name: base + ".bin", data: st.A.bytes}, {name: base + "-changes.txt", data: changeLog()}]);
  try { await DL.save({filename: base + ".zip", data: z}); snack("Saved. Fix the checksums before flashing."); }
  <!-- @@else@@ -->
- try { await DL.save({filename: base + ".zip", data: z}); showText("Saved. Checksums are NOT fixed.", `${base}.zip\n\n${CHK}`); }
+ const sum = savedBin(), z = zip([{name: base + ".bin", data: sum.bytes}, {name: base + "-changes.txt", data: changeLog(sum)}]);
+ try { await DL.save({filename: base + ".zip", data: z}); showText(sum.title, `${base}.zip\n\n${sum.note}`); }
  <!-- @@end@@ -->
  catch (err) { snack(err && err.code === "declined" ? "Export cancelled." : "Couldn't save: " + ((err && err.message) || "unavailable here")); }
 });
@@ -1774,7 +1798,11 @@ async function claudeSetup() {
   <!-- @@if me7@@ -->
   <p class="muted">Claude Desktop can read maps, compare files, write edited copies, summarise logs and talk to the ECU through @@NAME@@. In Claude Desktop open Settings → Developer → Edit Config, add this to the file (merge it into <code>mcpServers</code> if there is one), save, and restart Claude Desktop.</p>
   <!-- @@else@@ -->
+  <!-- @@if checksum@@ -->
+  <p class="muted">Claude Desktop can identify @@READS@@, read and compare maps through your definition files, write edited copies (checksums corrected when the file checks out) and read fault codes through @@NAME@@. In Claude Desktop open Settings → Developer → Edit Config, add this to the file (merge it into <code>mcpServers</code> if there is one), save, and restart Claude Desktop.</p>
+  <!-- @@else@@ -->
   <p class="muted">Claude Desktop can identify @@READS@@, read and compare maps through your definition files, write edited copies (checksums not fixed) and read fault codes through @@NAME@@. In Claude Desktop open Settings → Developer → Edit Config, add this to the file (merge it into <code>mcpServers</code> if there is one), save, and restart Claude Desktop.</p>
+  <!-- @@end@@ -->
   <!-- @@end@@ -->
   <pre id="claudeCfg">${esc(cfg)}</pre>
   <div class="row"><button class="btn tonal" id="copyCfg"><span class="ms" aria-hidden="true">content_copy</span>Copy</button></div>
@@ -1795,8 +1823,14 @@ async function desktopExport(base) {
  try {
   await DSK.fs.mkdir(dir, {recursive: true});
   const bin = `${dir}/${base}-${stamp}.bin`, txt = `${dir}/${base}-${stamp}-changes.txt`;
+ <!-- @@if me7@@ -->
   await DSK.fs.writeFile(bin, st.A.bytes);
   await DSK.fs.writeFile(txt, changeLog(), "utf8");
+ <!-- @@else@@ -->
+  const sum = savedBin();
+  await DSK.fs.writeFile(bin, sum.bytes);
+  await DSK.fs.writeFile(txt, changeLog(sum), "utf8");
+ <!-- @@end@@ -->
  <!-- @@if me7@@ -->
   if (!tool("sum")) { snack(`Saved ${bin}. Fix the checksums before flashing.`); DSK.shell.showItemInFolder(bin).catch(() => {}); return; }
   const absIn = await DSK.fs.realpath(bin), absOut = absIn.replace(/\.bin$/, "-fixed.bin");
@@ -1807,7 +1841,7 @@ async function desktopExport(base) {
   DSK.shell.showItemInFolder(ok ? absOut : absIn).catch(() => {});
  } catch (err) { snack("Couldn't save: " + err.message); }
  <!-- @@else@@ -->
-  showText("Saved. Checksums are NOT fixed.", `${bin}\n${txt}\n\n${CHK}`);
+  showText(sum.title, `${bin}\n${txt}\n\n${sum.note}`);
   DSK.shell.showItemInFolder(bin).catch(() => {});
  } catch (err) { snack("Couldn't save: " + err.message, "bad"); }
  <!-- @@end@@ -->

@@ -4,7 +4,11 @@
   <!-- @@if me7@@ -->
   <p class="mtitle">Prepare the file to write, keep your reads, and read or write the ECU over the K-line with an FTDI KKL cable.</p>
   <!-- @@else@@ -->
+  <!-- @@if checksum@@ -->
+  <p class="mtitle">Reading and writing @@ECUS@@ over the cable isn't supported yet. Saving corrects the checksums when the file as opened checks out; otherwise fix them with @@CHECKSUM_TOOL@@ before flashing.</p>
+  <!-- @@else@@ -->
   <p class="mtitle">Reading and writing @@ECUS@@ over the cable isn't supported yet. Checksums aren't corrected: fix them with @@CHECKSUM_TOOL@@ before flashing.</p>
+  <!-- @@end@@ -->
   <!-- @@end@@ -->
  </div>
  <!-- @@if me7@@ -->
@@ -60,7 +64,11 @@
    <!-- @@end@@ -->
    <li>Keep the original read somewhere safe, off this laptop too.</li>
    <!-- @@if !me7@@ -->
+   <!-- @@if checksum@@ -->
+   <li>Check that the save message says the checksums were corrected. If it says they are NOT fixed, correct them with @@CHECKSUM_TOOL@@.</li>
+   <!-- @@else@@ -->
    <li>Correct the checksums of the edited file with @@CHECKSUM_TOOL@@. @@NAME@@ saves files with the old checksums.</li>
+   <!-- @@end@@ -->
    <li>Practise on a bench ECU before the car.</li>
    <li>Keep a battery charger on the car: a voltage dip mid-write can leave an ECU that won't start.</li>
    <!-- @@end@@ -->
