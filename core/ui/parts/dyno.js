@@ -525,7 +525,7 @@ const DYNO = (() => {
   out.pulls = findPulls(g).map(([i, j]) => pull(g, i, j, P)).filter(p => p.curve.length >= 5);
   out.best = out.pulls.length ? out.pulls.reduce((b, p, i, a) => (p.rpmTo - p.rpmFrom > a[b].rpmTo - a[b].rpmFrom ? i : b), 0) : -1;
   // What to trust: estimates first, then resolution.
-  for (const u of used) if (u.estimated && ["kerb", "cda", "crr"].includes(u.what)) notes.push(`${u.what === "kerb" ? "Kerb weight" : u.what === "cda" ? "CdA" : "Crr"} is estimated: ${u.value} ${u.unit}, ${u.basis} (confidence ${u.confidence}).`);
+  for (const u of used) if (u.estimated && ["kerb", "cda", "crr"].includes(u.what)) notes.push(`${u.what === "kerb" ? "Kerb weight" : u.what === "cda" ? "CdA" : "Crr"} is estimated: ${u.value}${u.unit ? " " + u.unit : ""}, ${u.basis} (confidence ${u.confidence}).`);
   if (used.find(u => u.what === "kerb" && u.estimated)) notes.push("Wheel power scales with the mass: set the real kerb weight if you know it.");
   if (g.speedFrom === "rpm") notes.push(`Speed in this log is ${g.res >= 0.5 ? `in ${rd(g.res, 2)} km/h steps` : "slow"} (${rd(run.rate, 1)} samples a second), so acceleration comes from rpm, scaled by each pull's rpm per km/h.`);
   if (run.kind === "obd") notes.push("OBD2 logs are low-resolution: trust the shape of the curve more than its peak.");
@@ -547,7 +547,9 @@ const DYNO = (() => {
   const warnings = [];
   for (const w of ["kerb", "load", "cda", "crr", "pressure", "ambient", "tyre", "drivetrainLoss"]) {
    const x = a.used.find(u => u.what === w), y = b.used.find(u => u.what === w);
-   if (x && y && x.value !== y.value) warnings.push(`${w} differs (${x.value} vs ${y.value}${x.unit ? " " + x.unit : ""}): part of the difference comes from that, not the map.`);
+   // Small differences (a log with its own ambient pressure against the standard 1013.25 hPa) don't count.
+   const differ = x && y && (typeof x.value === "number" && typeof y.value === "number" ? Math.abs(x.value - y.value) > (w === "ambient" ? 1 : 0.01 * Math.max(Math.abs(x.value), Math.abs(y.value))) : x.value !== y.value);
+   if (differ) warnings.push(`${w} differs (${x.value} vs ${y.value}${x.unit ? " " + x.unit : ""}): part of the difference comes from that, not the map.`);
   }
   if (pa.gear !== pb.gear || Math.abs(pa.rpmPerKmh - pb.rpmPerKmh) / pa.rpmPerKmh > 0.03) warnings.push("The pulls were in different gears: compare pulls in the same gear.");
   if (!rows.length) warnings.push("The two pulls cover no common rpm.");

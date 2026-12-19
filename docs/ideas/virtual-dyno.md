@@ -47,6 +47,10 @@ It reads logs only. Nothing in it talks to an ECU or sends anything on a bus.
   - before/after (+10 % torque found as +10 %, and a warning when the two runs used different settings)
   - that logs the dyno can't use are refused with the reason
 
+The card was checked in a browser on 2026-12-19 with simulated logs in every format and a before/after
+pair: each panel draws, the hover readout works, the estimates list shows each value's basis, and the
+console stays clean. Not yet tried on a real log from the car.
+
 ## Data sources, best first
 
 The dyno needs engine rpm and road speed over time. Pedal and gear help. `readLog` finds out what it was given.
@@ -148,5 +152,3 @@ Known caveats, from the files' own notes:
   - Combining several pulls of one log into one curve.
   - OBD responses inside a raw CAN capture (0x7E8).
   - PQ Getriebe frames for the gear.
-  - Checking the page in a browser: the card was built and the build syntax-checks it, but it hasn't
-    been looked at in the app yet.

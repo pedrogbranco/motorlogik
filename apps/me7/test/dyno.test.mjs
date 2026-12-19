@@ -238,6 +238,9 @@ test("dyno: before and after a map change", () => {
   within(c.peak.afterPs - c.peak.beforePs, truePeakPs(1.1) - truePeakPs(), 15, "peak gain in PS");
   const mid = c.rows.find(r => r.rpm === 4000);
   within(mid.deltaPct, 10, 15, "gain at 4000 rpm");
+  // One log with its own ambient pressure (1013 hPa), one without (1013.25 standard): too small to warn about.
+  const own = D.compare(D.analyse(D.readLog(me7Log(20)), { ...SET, cda: CDA, crr: CRR }, DATA), D.analyse(D.readLog(me7AfterLog()), { ...SET, cda: CDA, crr: CRR }, DATA));
+  assert.deepEqual(own.warnings, []);
   // Different settings make the comparison say so.
   const heavier = D.analyse(D.readLog(me7AfterLog()), { ...S, mass_kg: KERB + 100 }, DATA);
   assert.ok(D.compare(before, heavier).warnings.some(w => /^kerb differs/.test(w)));

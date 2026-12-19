@@ -69,20 +69,22 @@ function dyRender() {
  const a = dy.a, b = dy.b, pa = dyBest(a), pb = dyBest(b);
  $("#dyClr").hidden = !b;
  $("#dyBox").hidden = !pa;
- let h = "";
+ dy.hov = -1; $("#dyTip").hidden = true;
+ if (a && !pa && !a.used.some(u => u.what === "kerb")) $("#dyCarBox").open = true; // it needs the car or its weight
+ let top = "", h = "";
  if (a) {
   const head = (r, p, lab) => `<div class="dyhead"><h3>${lab ? esc(lab) + ": " : ""}${esc(r.name)}</h3><p class="muted">${esc(r.source.label)}, ${dyF(r.source.rate)} samples a second${r.vehicle ? ` · ${esc(r.vehicle)}` : ""}</p>`
    + (p ? `<p class="dypeak"><b>${dyF(p.peakWheelPs)}</b> PS at the wheels at ${p.peakPowerRpm} rpm · <b>${dyF(p.peakWheelNm)}</b> Nm at ${p.peakTorqueRpm} rpm</p>
       <p class="muted">About ${dyF(p.peakCrankPsEst, 0)} PS and ${dyF(p.peakCrankNmEst, 0)} Nm at the crank (estimate). Pull at ${p.startS} s${p.gear ? `, gear ${p.gear}` : ""}, ${p.rpmFrom}–${p.rpmTo} rpm, ${p.kmhFrom}–${p.kmhTo} km/h${r.pulls.length > 1 ? `; ${r.pulls.length} pulls in this log, the widest shown` : ""}.</p>` : `<p class="soon"><span class="ms" aria-hidden="true">info</span>${esc(r.error || "No pull in this log.")}</p>`) + `</div>`;
-  h += `<div class="dyheads">${head(a, pa, b ? "Before" : "")}${b ? head(b, pb, "After") : ""}</div>`;
+  top += `<div class="dyheads">${head(a, pa, b ? "Before" : "")}${b ? head(b, pb, "After") : ""}</div>`;
   if (pa && pb) {
    const c = DYNO.compare(a, b);
-   if (c.error) h += `<p class="soon">${esc(c.error)}</p>`;
+   if (c.error) top += `<p class="soon">${esc(c.error)}</p>`;
    else {
     const sg = v => (v > 0 ? "+" : "") + dyF(v);
-    h += `<p class="dypeak">After − before: <b>${sg(c.peak.deltaPs)} PS</b> (${sg(c.peak.deltaPct)} %) peak power, <b>${sg(c.peak.deltaNm)} Nm</b> (${sg(c.peak.deltaNmPct)} %) peak torque</p>`
-     + c.warnings.map(w => `<p class="soon"><span class="ms" aria-hidden="true">warning</span>${esc(w)}</p>`).join("")
-     + dyTable(["rpm", "before PS", "after PS", "Δ PS", "Δ %", "before Nm", "after Nm", "Δ Nm"], c.rows.map(x => [x.rpm, dyF(x.beforePs), dyF(x.afterPs), sg(x.deltaPs), sg(x.deltaPct), dyF(x.beforeNm), dyF(x.afterNm), sg(x.deltaNm)]), "Before and after, per 100 rpm");
+    top += `<p class="dypeak">After − before: <b>${sg(c.peak.deltaPs)} PS</b> (${sg(c.peak.deltaPct)} %) peak power, <b>${sg(c.peak.deltaNm)} Nm</b> (${sg(c.peak.deltaNmPct)} %) peak torque</p>`
+     + c.warnings.map(w => `<p class="soon"><span class="ms" aria-hidden="true">warning</span>${esc(w)}</p>`).join("");
+    h += dyTable(["rpm", "before PS", "after PS", "Δ PS", "Δ %", "before Nm", "after Nm", "Δ Nm"], c.rows.map(x => [x.rpm, dyF(x.beforePs), dyF(x.afterPs), sg(x.deltaPs), sg(x.deltaPct), dyF(x.beforeNm), dyF(x.afterNm), sg(x.deltaNm)]), "Before and after, per 100 rpm");
    }
   } else if (pa) {
    const ex = [["load", "load %", 0], ["boost", "boost bar", 2], ["boostTarget", "target bar", 2], ["timing", "timing °", 1], ["knock", "knock °", 1], ["lambda", "lambda", 3], ["lambdaTarget", "λ target", 3], ["iat", "intake °C", 0]].filter(([k]) => pa.curve.some(r => k in r));
@@ -98,6 +100,7 @@ function dyRender() {
    + `<ul class="muted">${a.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`
    + (b ? `<p class="muted"><b>After log:</b></p><ul>${used(b)}</ul>` : "") + `</details>`;
  }
+ $("#dyHead").innerHTML = top;
  $("#dyOut").innerHTML = h;
  dyDraw();
 }
@@ -111,7 +114,7 @@ function dyPanels() {
  const pa = dyBest(dy.a), pb = dyBest(dy.b);
  if (!pa) return [];
  const s = (p, k) => p.curve.filter(r => r[k] != null).map(r => [r.rpm, r[k]]);
- const two = (k, lab, u, d, span) => (pb ? {lab, u, d, span, ser: [["after", s(pb, k)], ["before", s(pa, k)]]} : null);
+ const two = (k, lab, u, d, span) => (pb ? {lab, u, d, span, named: true, ser: [["after", s(pb, k)], ["before", s(pa, k)]]} : null);
  const out = pb
   ? [two("wheelPs", "Wheel power", "PS", 0, 20), two("wheelNm", "Wheel torque, at engine rpm", "Nm", 0, 20), two("boost", "Boost", "bar", 2, 0.4), two("timing", "Ignition timing", "°", 1, 5), two("lambda", "Lambda", "λ", 2, 0.1)]
   : [{lab: "Wheel power", u: "PS", d: 0, span: 20, ser: [["wheel", s(pa, "wheelPs")], ["crank, estimate", s(pa, "crankPsEst")]]},
@@ -156,7 +159,9 @@ function dyDraw() {
   g.fillText(title, LM, top + HD / 2);
   let lx = LM + g.measureText(title).width + 18;
   g.font = '500 12px "Roboto Flex", system-ui, sans-serif';
-  if (p.ser.length > 1) p.ser.forEach(([nm], si) => {
+  // Before/after panels always say which log a line is, also when only one of the logs has it.
+  if (p.ser.length > 1 || p.named) p.ser.forEach(([nm], si) => {
+   si = p.named ? (nm === "after" ? 0 : 1) : si;
    g.strokeStyle = si ? ink2 : pri; g.lineWidth = 2; g.setLineDash(si ? [5, 4] : []);
    g.beginPath(); g.moveTo(lx, top + HD / 2); g.lineTo(lx + 18, top + HD / 2); g.stroke(); g.setLineDash([]);
    g.fillStyle = ink2; g.fillText(nm, lx + 24, top + HD / 2);
@@ -167,20 +172,20 @@ function dyDraw() {
   const dec = Math.max(0, -Math.floor(Math.log10(stp) + 1e-9) + (stp / mag === 2.5 ? 1 : 0));
   for (let v = Math.ceil(lo / stp) * stp; v <= hi + 1e-9; v += stp) { const yy = Math.round(Y(v)) + 0.5; g.beginPath(); g.moveTo(LM, yy); g.lineTo(LM + PW, yy); g.stroke(); g.fillText(fx(v, dec), LM - 6, yy); }
   // Second series first, so the main one draws on top.
-  [...p.ser.keys()].reverse().forEach(si => {
-   const pts = p.ser[si][1];
+  [...p.ser.keys()].reverse().forEach(k => {
+   const pts = p.ser[k][1], si = p.named ? (p.ser[k][0] === "after" ? 0 : 1) : k;
    g.strokeStyle = si ? ink2 : pri; g.lineWidth = 2; g.lineJoin = "round"; g.setLineDash(si ? [5, 4] : []);
    g.beginPath(); pts.forEach(([r, v], k) => (k ? g.lineTo(X(r), Y(v)) : g.moveTo(X(r), Y(v)))); g.stroke(); g.setLineDash([]);
   });
  });
  // rpm axis
  g.fillStyle = ink2; g.textAlign = "center"; g.textBaseline = "top"; g.font = '500 12px "Roboto Flex", system-ui, sans-serif';
- for (let r = r0; r <= r1; r += 500) g.fillText(r === r1 ? `${r} rpm` : String(r), X(r), y + 4);
+ for (let r = r0; r <= r1; r += 500) { g.textAlign = r === r1 ? "right" : "center"; g.fillText(r === r1 ? `${r} rpm` : String(r), X(r), y + 4); }
  // Crosshair at the hovered rpm
  if (dy.hov >= r0) {
   const x = Math.round(X(dy.hov)) + 0.5;
   g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y); g.stroke();
-  panels.forEach(p => p.ser.forEach(([, pts], si) => { const q = pts.find(z => z[0] === dy.hov); if (q) { g.fillStyle = si ? ink2 : pri; g.beginPath(); g.arc(x, p.Y(q[1]), 4, 0, 2 * Math.PI); g.fill(); } }));
+  panels.forEach(p => p.ser.forEach(([nm, pts], k) => { const si = p.named ? (nm === "after" ? 0 : 1) : k; const q = pts.find(z => z[0] === dy.hov); if (q) { g.fillStyle = si ? ink2 : pri; g.beginPath(); g.arc(x, p.Y(q[1]), 4, 0, 2 * Math.PI); g.fill(); } }));
  }
 }
 $("#dyChart").addEventListener("pointermove", e => {
@@ -191,7 +196,7 @@ $("#dyChart").addEventListener("pointermove", e => {
  dyDraw();
  const tip = $("#dyTip");
  if (!has) { tip.hidden = true; return; }
- tip.innerHTML = `<b>${r} rpm</b><br>` + G.panels.map(p => p.ser.map(([nm, pts]) => { const q = pts.find(z => z[0] === r); return q ? `${esc(p.lab)}${p.ser.length > 1 ? ", " + esc(nm) : ""}: <b>${fx(q[1], p.d)}</b> ${esc(p.u)}` : ""; }).filter(Boolean).join("<br>")).filter(Boolean).join("<br>");
+ tip.innerHTML = `<b>${r} rpm</b><br>` + G.panels.map(p => p.ser.map(([nm, pts]) => { const q = pts.find(z => z[0] === r); return q ? `${esc(p.lab)}${p.ser.length > 1 || p.named ? ", " + esc(nm) : ""}: <b>${fx(q[1], p.d)}</b> ${esc(p.u)}` : ""; }).filter(Boolean).join("<br>")).filter(Boolean).join("<br>");
  tip.hidden = false;
  const x = G.LM + ((r - G.r0) / (G.r1 - G.r0)) * G.PW, w = tip.offsetWidth, W = $("#dyBox").clientWidth;
  tip.style.left = Math.max(0, Math.min(W - w, x + 14 + w > W ? x - w - 14 : x + 14)) + "px";
